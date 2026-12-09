@@ -1,0 +1,174 @@
+/*
+================================================================================
+  Proje      : Kostum Magazasi E-Ticaret Web Uygulamasi
+  Dosya      : database/01_schema.sql
+  Veritabani : SQL Server (T-SQL)
+  Aciklama   : Kostum Magazasi e-ticaret sistemi icin CostumeStoreDB veritabani
+               semasi (12 tablo, birincil anahtarlar ve IX1 indeksi).
+================================================================================
+*/
+
+USE master;
+GO
+
+IF DB_ID(N'CostumeStoreDB') IS NOT NULL
+BEGIN
+    ALTER DATABASE CostumeStoreDB SET SINGLE_USER WITH ROLLBACK IMMEDIATE;
+    DROP DATABASE CostumeStoreDB;
+END
+GO
+
+CREATE DATABASE CostumeStoreDB COLLATE Turkish_CI_AS;
+GO
+
+USE CostumeStoreDB;
+GO
+
+SET ANSI_NULLS ON;
+SET QUOTED_IDENTIFIER ON;
+GO
+
+CREATE TABLE dbo.COUNTRIES
+(
+    ID      TINYINT     IDENTITY(1,1) NOT NULL,
+    COUNTRY VARCHAR(50) NULL,
+    CONSTRAINT PK_COUNTRIES PRIMARY KEY CLUSTERED (ID)
+);
+GO
+
+CREATE TABLE dbo.CITIES
+(
+    ID        SMALLINT    IDENTITY(1,1) NOT NULL,
+    COUNTRYID TINYINT     NULL,
+    CITY      VARCHAR(50) NULL,
+    CONSTRAINT PK_CITIES PRIMARY KEY CLUSTERED (ID)
+);
+GO
+
+CREATE TABLE dbo.TOWNS
+(
+    ID     INT         NOT NULL,
+    CITYID SMALLINT    NULL,
+    TOWN   VARCHAR(50) NULL,
+    CONSTRAINT PK_TOWNS PRIMARY KEY CLUSTERED (ID)
+);
+GO
+
+CREATE TABLE dbo.DISTRICTS
+(
+    ID       INT         IDENTITY(1,1) NOT NULL,
+    TOWNID   INT         NULL,
+    DISTRICT VARCHAR(50) NULL,
+    CONSTRAINT PK_DISTRICTS PRIMARY KEY CLUSTERED (ID)
+);
+GO
+
+CREATE TABLE dbo.USERS
+(
+    ID          INT          IDENTITY(1,1) NOT NULL,
+    USERNAME_   VARCHAR(50)  NULL,
+    PASSWORD_   VARCHAR(50)  NULL,
+    NAMESURNAME VARCHAR(100) NULL,
+    EMAIL       VARCHAR(100) NULL,
+    GENDER      VARCHAR(1)   NULL,
+    BIRTHDATE   DATE         NULL,
+    CREATEDDATE DATETIME     NULL,
+    TELNR1      VARCHAR(15)  NULL,
+    TELNR2      VARCHAR(15)  NULL,
+    CONSTRAINT PK_USERS PRIMARY KEY CLUSTERED (ID)
+);
+GO
+
+CREATE TABLE dbo.ADDRESS
+(
+    ID          INT          IDENTITY(1,1) NOT NULL,
+    USERID      INT          NULL,
+    COUNTRYID   TINYINT      NULL,
+    CITYID      SMALLINT     NULL,
+    TOWNID      INT          NULL,
+    DISTRICTID  INT          NULL,
+    POSTALCODE  VARCHAR(10)  NULL,
+    ADDRESSTEXT VARCHAR(500) NULL,
+    CONSTRAINT PK_ADDRESS PRIMARY KEY CLUSTERED (ID)
+);
+GO
+
+CREATE NONCLUSTERED INDEX IX1 ON dbo.ADDRESS (USERID ASC);
+GO
+
+CREATE TABLE dbo.ITEMS
+(
+    ID        INT          IDENTITY(1,1) NOT NULL,
+    ITEMCODE  VARCHAR(50)  NULL,
+    ITEMNAME  VARCHAR(100) NULL,
+    UNITPRICE FLOAT        NULL,
+    CATEGORY1 VARCHAR(50)  NULL,
+    CATEGORY2 VARCHAR(50)  NULL,
+    CATEGORY3 VARCHAR(50)  NULL,
+    CATEGORY4 VARCHAR(50)  NULL,
+    BRAND     VARCHAR(50)  NULL,
+    CONSTRAINT PK_ITEMS PRIMARY KEY CLUSTERED (ID)
+);
+GO
+
+CREATE TABLE dbo.ORDERS
+(
+    ID         INT            IDENTITY(1,1) NOT NULL,
+    USERID     INT            NULL,
+    DATE_      DATETIME       NULL,
+    TOTALPRICE DECIMAL(18, 4) NULL,
+    STATUS_    TINYINT        NULL,
+    ADDRESSID  INT            NULL,
+    CONSTRAINT PK_ORDERS PRIMARY KEY CLUSTERED (ID)
+);
+GO
+
+CREATE TABLE dbo.ORDERDETAILS
+(
+    ID        INT            IDENTITY(1,1) NOT NULL,
+    ORDERID   INT            NULL,
+    ITEMID    INT            NULL,
+    AMOUNT    INT            NULL,
+    UNITPRICE DECIMAL(18, 4) NULL,
+    LINETOTAL DECIMAL(18, 4) NULL,
+    CONSTRAINT PK_ORDERDETAILS PRIMARY KEY CLUSTERED (ID)
+);
+GO
+
+CREATE TABLE dbo.PAYMENTS
+(
+    ID           INT            IDENTITY(1,1) NOT NULL,
+    ORDERID      INT            NULL,
+    PAYMENTTYPE  TINYINT        NULL,
+    DATE_        DATETIME       NULL,
+    ISOK         BIT            NULL,
+    APPROVECODE  VARCHAR(100)   NULL,
+    PAYMENTTOTAL DECIMAL(18, 4) NULL,
+    CONSTRAINT PK_PAYMENTS PRIMARY KEY CLUSTERED (ID)
+);
+GO
+
+CREATE TABLE dbo.INVOICES
+(
+    ID           INT            IDENTITY(1,1) NOT NULL,
+    ORDERID      INT            NULL,
+    DATE_        DATETIME       NULL,
+    ADDRESSID    INT            NULL,
+    CARGOFICHENO VARCHAR(20)    NULL,
+    TOTALPRICE   DECIMAL(18, 4) NULL,
+    CONSTRAINT PK_INVOICES PRIMARY KEY CLUSTERED (ID)
+);
+GO
+
+CREATE TABLE dbo.INVOICEDETAILS
+(
+    ID            INT            IDENTITY(1,1) NOT NULL,
+    INVOICEID     INT            NULL,
+    ORDERDETAILID INT            NULL,
+    ITEMID        INT            NULL,
+    AMOUNT        INT            NULL,
+    UNITPRICE     DECIMAL(18, 4) NULL,
+    LINETOTAL     DECIMAL(18, 4) NULL,
+    CONSTRAINT PK_INVOICEDETAILS PRIMARY KEY CLUSTERED (ID)
+);
+GO
