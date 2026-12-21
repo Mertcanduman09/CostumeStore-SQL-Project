@@ -1,13 +1,3 @@
-/*
-================================================================================
-  Proje      : Kostum Magazasi E-Ticaret Web Uygulamasi
-  Dosya      : database/01_schema.sql
-  Veritabani : SQL Server (T-SQL)
-  Aciklama   : Kostum Magazasi e-ticaret sistemi icin CostumeStoreDB veritabani
-               semasi (12 tablo; ITEMS icinde 4 katmanli CATEGORY1..4 ve STOCK).
-================================================================================
-*/
-
 USE master;
 GO
 
@@ -27,10 +17,6 @@ GO
 SET ANSI_NULLS ON;
 SET QUOTED_IDENTIFIER ON;
 GO
-
-/* ============================================================================
-   1. COGRAFI KONUM TABLOLARI
-   ============================================================================ */
 
 CREATE TABLE dbo.COUNTRIES
 (
@@ -67,10 +53,6 @@ CREATE TABLE dbo.DISTRICTS
 );
 GO
 
-/* ============================================================================
-   2. KULLANICILAR VE ADRESLER
-   ============================================================================ */
-
 CREATE TABLE dbo.USERS
 (
     ID          INT          IDENTITY(1,1) NOT NULL,
@@ -105,11 +87,6 @@ GO
 CREATE NONCLUSTERED INDEX IX1 ON dbo.ADDRESS (USERID ASC);
 GO
 
-/* ============================================================================
-   3. URUNLER VE 4 SEVIYELI KATEGORI YAPISI (ITEMS)
-   CATEGORY1 (Ana) > CATEGORY2 (Urun Tipi) > CATEGORY3 (Konsept) > CATEGORY4 (Karakter/Model)
-   ============================================================================ */
-
 CREATE TABLE dbo.ITEMS
 (
     ID        INT          IDENTITY(1,1) NOT NULL,
@@ -128,10 +105,6 @@ CREATE TABLE dbo.ITEMS
     CONSTRAINT CK_ITEMS_STOCK CHECK (STOCK >= 0)
 );
 GO
-
-/* ============================================================================
-   4. SIPARIS, ODEME VE FATURA TABLOLARI
-   ============================================================================ */
 
 CREATE TABLE dbo.ORDERS
 (
@@ -197,10 +170,6 @@ CREATE TABLE dbo.INVOICEDETAILS
     CONSTRAINT PK_INVOICEDETAILS PRIMARY KEY CLUSTERED (ID)
 );
 GO
-
-/* ============================================================================
-   5. FOREIGN KEY ILISKILERI VE PERFORMANS INDEKSLERI
-   ============================================================================ */
 
 ALTER TABLE dbo.CITIES         ADD CONSTRAINT FK_CITIES_COUNTRIES            FOREIGN KEY (COUNTRYID)     REFERENCES dbo.COUNTRIES (ID);
 ALTER TABLE dbo.TOWNS          ADD CONSTRAINT FK_TOWNS_CITIES                FOREIGN KEY (CITYID)        REFERENCES dbo.CITIES (ID);

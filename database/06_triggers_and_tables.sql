@@ -1,14 +1,4 @@
-﻿/* =====================================================================
-   CostumeStoreDB - Trigger'lar, Trigger Log Tablolari ve Yardimci Procs
-   Dosya: database/06_triggers_and_tables.sql
-   ---------------------------------------------------------------------
-   Yeni_YBS2B ornegi baz alinarak hazirlanmistir:
-     * Product_price  -> ITEMS.UNITPRICE   degisimi  -> ITEMS_PRICE_LOG
-     * Product_name   -> ITEMS.ITEMNAME    degisimi  -> ITEMS_NAME_LOG
-     * Supplier_name  -> SUPPLIERS.SUPPLIERNAME degisimi -> SUPPLIERS_NAME_LOG
-     * INSTEAD OF DELETE -> ITEMS tablosunda silmeyi engeller
-   ===================================================================== */
-USE [CostumeStoreDB];
+﻿USE [CostumeStoreDB];
 GO
 
 SET ANSI_NULLS ON;
@@ -16,9 +6,6 @@ GO
 SET QUOTED_IDENTIFIER ON;
 GO
 
-/* =====================================================================
-   1) SUPPLIERS tablosu ve ITEMS.SUPPLIERID iliskisi
-   ===================================================================== */
 IF OBJECT_ID(N'dbo.SUPPLIERS', N'U') IS NULL
 BEGIN
     CREATE TABLE dbo.SUPPLIERS
@@ -37,7 +24,6 @@ BEGIN
 END
 GO
 
-/* ITEMS.BRAND alanindaki mevcut markalari tedarikci olarak aktar */
 INSERT INTO dbo.SUPPLIERS (SUPPLIERNAME)
 SELECT DISTINCT i.BRAND
 FROM dbo.ITEMS i
@@ -73,9 +59,6 @@ BEGIN
 END
 GO
 
-/* =====================================================================
-   2) Trigger log tablolari
-   ===================================================================== */
 IF OBJECT_ID(N'dbo.ITEMS_PRICE_LOG', N'U') IS NULL
 BEGIN
     CREATE TABLE dbo.ITEMS_PRICE_LOG
@@ -124,10 +107,6 @@ BEGIN
 END
 GO
 
-/* =====================================================================
-   2.1) Log tablolarinin ana tablolarla Foreign Key iliskileri
-        (Yer alan tum tablolar birbiriyle iliskili olacak sarti icin)
-   ===================================================================== */
 IF NOT EXISTS (SELECT 1
                FROM sys.foreign_keys
                WHERE name = N'FK_ITEMS_PRICE_LOG_ITEMS'
@@ -161,11 +140,6 @@ BEGIN
 END
 GO
 
-/* =====================================================================
-   3) TRIGGER'LAR
-   ===================================================================== */
-
-/* 3.1 Product_price (ITEMS.UNITPRICE) degisim logu */
 CREATE OR ALTER TRIGGER dbo.trg_ITEMS_ProductPrice_Log
 ON dbo.ITEMS
 AFTER UPDATE
@@ -181,7 +155,6 @@ BEGIN
 END
 GO
 
-/* 3.2 Product_name (ITEMS.ITEMNAME) degisim logu */
 CREATE OR ALTER TRIGGER dbo.trg_ITEMS_ProductName_Log
 ON dbo.ITEMS
 AFTER UPDATE
@@ -197,8 +170,6 @@ BEGIN
 END
 GO
 
-/* 3.3 Supplier_name (SUPPLIERS.SUPPLIERNAME) degisim logu
-       Ayrica ITEMS.BRAND alani tedarikcinin yeni adiyla senkronlanir. */
 CREATE OR ALTER TRIGGER dbo.trg_SUPPLIERS_SupplierName_Log
 ON dbo.SUPPLIERS
 AFTER UPDATE
@@ -221,7 +192,6 @@ BEGIN
 END
 GO
 
-/* 3.4 INSTEAD OF DELETE trigger'i: ITEMS tablosunda silme islemini engeller */
 CREATE OR ALTER TRIGGER dbo.trg_ITEMS_InsteadOf_Delete
 ON dbo.ITEMS
 INSTEAD OF DELETE
@@ -236,9 +206,6 @@ BEGIN
 END
 GO
 
-/* =====================================================================
-   4) ITEMS tablosu mevcut stored procedure'leri (SUPPLIERID destekli)
-   ===================================================================== */
 CREATE OR ALTER PROCEDURE dbo.sp_Items_Ekle
     @ItemCode   VARCHAR(50),
     @ItemName   VARCHAR(120),
@@ -349,9 +316,6 @@ BEGIN
 END
 GO
 
-/* =====================================================================
-   5) Trigger testleri icin ozel guncelleme procedure'leri
-   ===================================================================== */
 CREATE OR ALTER PROCEDURE dbo.sp_ITEMS_FiyatGuncelle
     @ID        INT,
     @YeniFiyat FLOAT

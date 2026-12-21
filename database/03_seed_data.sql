@@ -1,23 +1,9 @@
-/*
-================================================================================
-  Proje      : Kostum Magazasi E-Ticaret Web Uygulamasi
-  Dosya      : database/03_seed_data.sql
-  Veritabani : SQL Server (T-SQL)
-  Aciklama   : 6 ana kategori ve 20 urun tipi altinda 40 adet gercekci kostum
-               ve cosplay urunu (CATEGORY1..4 + STOCK) ile ornek siparis akisi.
-================================================================================
-*/
-
 USE CostumeStoreDB;
 GO
 
 SET ANSI_NULLS ON;
 SET QUOTED_IDENTIFIER ON;
 GO
-
-/* ============================================================================
-   1. COGRAFI KONUM TABLOLARI
-   ============================================================================ */
 
 INSERT INTO dbo.COUNTRIES (COUNTRY)
 VALUES ('TÜRKİYE');
@@ -30,7 +16,6 @@ VALUES
     (1, 'İZMİR');
 GO
 
-/* Not: TOWNS.ID IDENTITY degildir; ilce ID degerleri acikca verilir. */
 INSERT INTO dbo.TOWNS (ID, CITYID, TOWN)
 VALUES
     (1, 1, 'KADIKÖY'),
@@ -46,10 +31,6 @@ VALUES
     (3, 'BAHÇELİEVLER MAH.'),
     (4, 'ERZENE MAH.');
 GO
-
-/* ============================================================================
-   2. KULLANICILAR VE ADRESLER
-   ============================================================================ */
 
 INSERT INTO dbo.USERS (USERNAME_, PASSWORD_, NAMESURNAME, EMAIL, GENDER, BIRTHDATE, CREATEDDATE, TELNR1, TELNR2)
 VALUES
@@ -71,13 +52,9 @@ VALUES
     (4, 1, 1, 2, 2, '34330', 'LEVENT MAH. KARANFİL SOKAK NO:14 34330 BEŞİKTAŞ/İSTANBUL');
 GO
 
-/* ============================================================================
-   3. ITEMS: 40 ADET ZENGIN KOSTUM VE COSPLAY URUNU (CATEGORY1..4 + STOCK)
-   ============================================================================ */
-
 INSERT INTO dbo.ITEMS (ITEMCODE, ITEMNAME, UNITPRICE, STOCK, CATEGORY1, CATEGORY2, CATEGORY3, CATEGORY4, BRAND)
 VALUES
-    /* --- 1. KAFA & YUZ (10 Urun) --- */
+
     ('KST-KY-001', 'Halloween Michael Myers Lateks Tam Kafa Maskesi',          649.90, 18, 'Kafa & Yüz', 'Maskeler', 'Korku & Slasher',    'Michael Myers',    'Trick or Treat Studios'),
     ('KST-KY-002', 'Çığlık (Scream) Ghostface Klasik Kukuletalı Maske',        349.90, 42, 'Kafa & Yüz', 'Maskeler', 'Korku & Slasher',    'Ghostface',        'Fun World'),
     ('KST-KY-003', '13. Cuma Jason Voorhees Eskitme Hokey Maskesi',            299.90, 35, 'Kafa & Yüz', 'Maskeler', 'Korku & Slasher',    'Jason Voorhees',   'Rubies'),
@@ -89,7 +66,6 @@ VALUES
     ('KST-KY-009', 'Karayip Korsanları Jack Sparrow Deri Görünümlü Şapka',     459.90, 30, 'Kafa & Yüz', 'Şapkalar', 'Tarihsel & Korsan',  'Korsan Kaptanı',   'AtölyeKos'),
     ('KST-KY-010', 'Joker Yüz Boyama ve Yara İzi Özel Efekt Makyaj Seti',      279.90, 50, 'Kafa & Yüz', 'Makyaj',   'Süper Kahraman',     'Joker',            'StageFX'),
 
-    /* --- 2. UST VUCUT (8 Urun) --- */
     ('KST-UV-001', 'Orta Çağ Tapınak Şövalyesi Çelik Görünümlü Göğüs Zırhı',  1549.00,  9, 'Üst Vücut', 'Zırhlar',   'Orta Çağ',           'Orta Çağ Şövalyesi', 'AtölyeKos'),
     ('KST-UV-002', 'Iron Man Mark 85 LED Işıklı Göğüs Zırh Modülü',           1899.00,  7, 'Üst Vücut', 'Zırhlar',   'Süper Kahraman',     'Iron Man',           'Marvel Legends'),
     ('KST-UV-003', 'Star Wars Darth Vader Göğüs Panelli Siyah Pelerin',       1199.90, 14, 'Üst Vücut', 'Pelerinler','Bilim Kurgu',        'Darth Vader',        'Disguise'),
@@ -99,7 +75,6 @@ VALUES
     ('KST-UV-007', 'Batman Kas Görünümlü Sıkı Baskılı Üst Tişört',             399.90, 40, 'Üst Vücut', 'Tişörtler', 'Süper Kahraman',     'Batman',             'FantasyWear'),
     ('KST-UV-008', 'Akatsuki Kırmızı Bulut Baskılı Uzun Kollu Üst',            469.00, 28, 'Üst Vücut', 'Tişörtler', 'Anime & Manga',      'Itachi Uchiha',      'AnimeWear'),
 
-    /* --- 3. ALT VUCUT (6 Urun) --- */
     ('KST-AV-001', 'Orta Çağ Bağcıklı Keten Viking & Şövalye Pantolonu',       699.00, 21, 'Alt Vücut', 'Pantolonlar', 'Orta Çağ',          'Viking Savaşçısı', 'AtölyeKos'),
     ('KST-AV-002', 'Korsan Kaptanı Çizgili Geniş Paça Dönem Pantolonu',        649.00, 17, 'Alt Vücut', 'Pantolonlar', 'Tarihsel & Korsan', 'Korsan Kaptanı',   'AtölyeKos'),
     ('KST-AV-003', 'Gryffindor Pileli Okul Üniforması Eteği',                  529.90, 26, 'Alt Vücut', 'Etekler',     'Büyü & Fantastik',  'Hermione Granger', 'WizardingProp'),
@@ -107,7 +82,6 @@ VALUES
     ('KST-AV-005', 'Korsan & Silahşor Katlanır Konçlu Suni Deri Çizme',       1249.00, 15, 'Alt Vücut', 'Çizmeler',    'Tarihsel & Korsan', 'Korsan Kaptanı',   'CosplayTR'),
     ('KST-AV-006', 'Darth Vader Parlak Diz Üstü İmparatorluk Çizmesi',        1499.00,  8, 'Alt Vücut', 'Çizmeler',    'Bilim Kurgu',       'Darth Vader',      'Disguise'),
 
-    /* --- 4. TAM BOY KOSTUMLER (6 Urun) --- */
     ('KST-TB-001', 'Spider-Man Yetişkin Tam Boy Likralı Kostüm Tulumu',       1299.90, 25, 'Tam Boy Kostümler', 'Tulumlar',        'Süper Kahraman',   'Örümcek Adam',     'CosplayTR'),
     ('KST-TB-002', 'Deadpool Kemer ve Kılıflı Tam Boy Tulum Kostüm',          1499.00, 14, 'Tam Boy Kostümler', 'Tulumlar',        'Süper Kahraman',   'Deadpool',         'FantasyWear'),
     ('KST-TB-003', 'Wednesday Addams Siyah Yakalı Gotik Elbise Kostümü',       949.90, 29, 'Tam Boy Kostümler', 'Elbiseler',       'Dizi & Sinema',    'Wednesday Addams', 'Nocturne'),
@@ -115,7 +89,6 @@ VALUES
     ('KST-TB-005', 'T-Rex Dinozor Fanlı Yetişkin Şişme Kostüm',               1399.00, 13, 'Tam Boy Kostümler', 'Şişme Kostümler', 'Parti & Komedi',   'T-Rex Dinozor',    'PartyFun'),
     ('KST-TB-006', 'Uzaylı Sırtında Taşınan Yetişkin Şişme Kostüm',           1249.00, 16, 'Tam Boy Kostümler', 'Şişme Kostümler', 'Bilim Kurgu',      'Uzaylı İstilası',  'PartyFun'),
 
-    /* --- 5. AKSESUAR & SILAHLAR (6 Urun) --- */
     ('KST-AK-001', 'Star Wars Işın Kılıcı Ses ve RGB Işık Efektli',           1599.00, 18, 'Aksesuar & Silahlar', 'Kılıçlar',   'Bilim Kurgu',      'Darth Vader',        'Hasbro'),
     ('KST-AK-002', 'Orta Çağ Çift Elli Köpük Şövalye Kılıcı (LARP)',           499.90, 32, 'Aksesuar & Silahlar', 'Kılıçlar',   'Orta Çağ',         'Orta Çağ Şövalyesi', 'AtölyeKos'),
     ('KST-AK-003', 'Harry Potter Mürver Asa Özel Kutusunda Reçine Model',      389.00, 45, 'Aksesuar & Silahlar', 'Asalar',     'Büyü & Fantastik', 'Harry Potter',       'WizardingProp'),
@@ -123,16 +96,11 @@ VALUES
     ('KST-AK-005', 'Viking Ejderha Desenli Ahşap Görünümlü Kalkan',            749.00, 10, 'Aksesuar & Silahlar', 'Kalkanlar',  'Orta Çağ',         'Viking Savaşçısı',   'AtölyeKos'),
     ('KST-AK-006', 'Thanos Sonsuzluk Eldiveni 6 Taşlı LED Işıklı',            1099.00, 14, 'Aksesuar & Silahlar', 'Eldivenler', 'Süper Kahraman',   'Thanos',             'Marvel Legends'),
 
-    /* --- 6. EVCIL HAYVAN KOSTUMLERI (4 Urun) --- */
     ('KST-EH-001', 'Chucky Bıçaklı Köpek Kostümü (Ön Ayaklı Komik Model)',     449.90, 27, 'Evcil Hayvan Kostümleri', 'Köpek Kostümleri', 'Korku & Slasher', 'Chucky',       'PetCosplay'),
     ('KST-EH-002', 'Batman Pelerinli ve Kulaklı Köpek Kostümü',                399.90, 34, 'Evcil Hayvan Kostümleri', 'Köpek Kostümleri', 'Süper Kahraman',  'Batman',       'PetCosplay'),
     ('KST-EH-003', 'Aslan Yelesi Kulaklı Kedi Başlığı Kostümü',                249.90, 48, 'Evcil Hayvan Kostümleri', 'Kedi Kostümleri',  'Parti & Komedi',  'Mini Aslan',   'PetCosplay'),
     ('KST-EH-004', 'Vampir Pelerinli Yaka Kedi Kostümü',                       279.90, 36, 'Evcil Hayvan Kostümleri', 'Kedi Kostümleri',  'Korku & Gotik',   'Kont Drakula', 'PetCosplay');
 GO
-
-/* ============================================================================
-   4. SIPARISLER, ODEMELER VE FATURALAR
-   ============================================================================ */
 
 INSERT INTO dbo.ORDERS (USERID, DATE_, TOTALPRICE, STATUS_, ADDRESSID)
 VALUES

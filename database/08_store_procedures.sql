@@ -1,14 +1,4 @@
-﻿/* =====================================================================
-   CostumeStoreDB - Mağaza (Storefront) Stored Procedure'leri
-   Dosya: database/08_store_procedures.sql
-   ---------------------------------------------------------------------
-   sp_MAGAZA_SatinAl:
-     Mağaza formundaki sepeti tek bir transaction icinde siparise,
-     siparis detaylarina, odemeye, faturaya ve fatura detaylarina donusturur
-     ve ürün stoklarini dusurur. Sepet icerigi JSON olarak gonderilir:
-       [{"itemId":1,"quantity":2}, {"itemId":5,"quantity":1}]
-   ===================================================================== */
-USE [CostumeStoreDB];
+﻿USE [CostumeStoreDB];
 GO
 
 SET ANSI_NULLS ON;
@@ -26,7 +16,6 @@ BEGIN
     SET NOCOUNT ON;
     SET XACT_ABORT ON;
 
-    /* ------------------------- Temel dogrulamalar ------------------------- */
     IF @SepetJson IS NULL
        OR LTRIM(RTRIM(@SepetJson)) = N''
        OR ISJSON(@SepetJson) = 0
@@ -41,7 +30,6 @@ BEGIN
     IF @PAYMENTTYPE NOT IN (1, 2)
         THROW 50013, N'Geçersiz ödeme tipi. (1 = Kredi Kartı, 2 = Banka/Havale)', 1;
 
-    /* ------------------------- Sepeti cozumle ------------------------- */
     DECLARE @Cart TABLE
     (
         ItemID   INT NOT NULL PRIMARY KEY,
@@ -85,7 +73,6 @@ BEGIN
     IF (SELECT COUNT(*) FROM @Lines) <> (SELECT COUNT(*) FROM @Cart)
         THROW 50015, N'Sepette veritabanında bulunmayan ürün var.', 1;
 
-    /* ------------------------- Stok kontrolu ------------------------- */
     IF EXISTS (SELECT 1
                FROM @Lines AS l
                INNER JOIN dbo.ITEMS AS i ON i.ID = l.ItemID
@@ -116,25 +103,22 @@ BEGIN
 
     BEGIN TRANSACTION;
     BEGIN TRY
-        /* 1) Siparis */
+
         INSERT INTO dbo.ORDERS (USERID, DATE_, TOTALPRICE, STATUS_, ADDRESSID)
         VALUES (@USERID, @Now, @Total, 2, @ADDRESSID);
 
         SET @OrderID = CAST(SCOPE_IDENTITY() AS INT);
 
-        /* 2) Siparis detaylari */
         INSERT INTO dbo.ORDERDETAILS (ORDERID, ITEMID, AMOUNT, UNITPRICE, LINETOTAL)
         SELECT @OrderID, ItemID, Quantity, UnitPrice, LineTotal
         FROM @Lines
         ORDER BY ItemID;
 
-        /* 3) Odeme */
         SET @ApproveCode = 'APPRV' + RIGHT('0000000000' + CAST(@OrderID AS VARCHAR(10)), 10);
 
         INSERT INTO dbo.PAYMENTS (ORDERID, PAYMENTTYPE, DATE_, ISOK, APPROVECODE, PAYMENTTOTAL)
         VALUES (@OrderID, @PAYMENTTYPE, DATEADD(SECOND, 3, @Now), 1, @ApproveCode, @Total);
 
-        /* 4) Fatura (KDV %20; NETTOTAL / VATAMOUNT hesaplanmis sutunlardir) */
         SET @CargoFiche = 'CRGF' + RIGHT('0000000000' + CAST(@OrderID AS VARCHAR(10)), 10);
 
         INSERT INTO dbo.INVOICES (ORDERID, DATE_, ADDRESSID, CARGOFICHENO, TOTALPRICE, VATRATE)
@@ -142,14 +126,12 @@ BEGIN
 
         SET @InvoiceID = CAST(SCOPE_IDENTITY() AS INT);
 
-        /* 5) Fatura detaylari */
         INSERT INTO dbo.INVOICEDETAILS (INVOICEID, ORDERDETAILID, ITEMID, AMOUNT, UNITPRICE, LINETOTAL)
         SELECT @InvoiceID, od.ID, od.ITEMID, od.AMOUNT, od.UNITPRICE, od.LINETOTAL
         FROM dbo.ORDERDETAILS AS od
         WHERE od.ORDERID = @OrderID
         ORDER BY od.ID;
 
-        /* 6) Stok dusurme */
         UPDATE i
         SET i.STOCK = i.STOCK - l.Quantity
         FROM dbo.ITEMS AS i
@@ -163,7 +145,6 @@ BEGIN
         THROW;
     END CATCH
 
-    /* ------------------------- Fis / ozet sonucu ------------------------- */
     SELECT
         @OrderID       AS OrderID,
         @InvoiceID     AS InvoiceID,

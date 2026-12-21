@@ -1,11 +1,4 @@
-﻿/* =====================================================================
-   CostumeStoreDB - Tablo CRUD Stored Procedure'leri
-   Dosya: database/07_crud_stored_procedures.sql
-   ---------------------------------------------------------------------
-   Her tablo icin: Listele (Read), Ekle (Create), Guncelle (Update), Sil (Delete)
-   Not: ITEMS tablosunun procedure'leri database/06_triggers_and_tables.sql icindedir.
-   ===================================================================== */
-USE [CostumeStoreDB];
+﻿USE [CostumeStoreDB];
 GO
 
 SET ANSI_NULLS ON;
@@ -13,9 +6,6 @@ GO
 SET QUOTED_IDENTIFIER ON;
 GO
 
-/* =====================================================================
-   COUNTRIES
-   ===================================================================== */
 CREATE OR ALTER PROCEDURE dbo.sp_COUNTRIES_Listele
 AS
 BEGIN
@@ -53,9 +43,6 @@ BEGIN
 END
 GO
 
-/* =====================================================================
-   CITIES
-   ===================================================================== */
 CREATE OR ALTER PROCEDURE dbo.sp_CITIES_Listele
 AS
 BEGIN
@@ -95,9 +82,6 @@ BEGIN
 END
 GO
 
-/* =====================================================================
-   TOWNS (ID kolonu IDENTITY degildir, ekleme sirasinda elle verilir)
-   ===================================================================== */
 CREATE OR ALTER PROCEDURE dbo.sp_TOWNS_Listele
 AS
 BEGIN
@@ -138,9 +122,6 @@ BEGIN
 END
 GO
 
-/* =====================================================================
-   DISTRICTS
-   ===================================================================== */
 CREATE OR ALTER PROCEDURE dbo.sp_DISTRICTS_Listele
 AS
 BEGIN
@@ -189,9 +170,6 @@ BEGIN
 END
 GO
 
-/* =====================================================================
-   USERS
-   ===================================================================== */
 CREATE OR ALTER PROCEDURE dbo.sp_USERS_Listele
 AS
 BEGIN
@@ -258,9 +236,6 @@ BEGIN
 END
 GO
 
-/* =====================================================================
-   ADDRESS
-   ===================================================================== */
 CREATE OR ALTER PROCEDURE dbo.sp_ADDRESS_Listele
 AS
 BEGIN
@@ -324,9 +299,6 @@ BEGIN
 END
 GO
 
-/* =====================================================================
-   SUPPLIERS
-   ===================================================================== */
 CREATE OR ALTER PROCEDURE dbo.sp_SUPPLIERS_Listele
 AS
 BEGIN
@@ -364,9 +336,6 @@ BEGIN
 END
 GO
 
-/* =====================================================================
-   ORDERS
-   ===================================================================== */
 CREATE OR ALTER PROCEDURE dbo.sp_ORDERS_Listele
 AS
 BEGIN
@@ -419,9 +388,6 @@ BEGIN
 END
 GO
 
-/* =====================================================================
-   ORDERDETAILS
-   ===================================================================== */
 CREATE OR ALTER PROCEDURE dbo.sp_ORDERDETAILS_Listele
 AS
 BEGIN
@@ -474,9 +440,6 @@ BEGIN
 END
 GO
 
-/* =====================================================================
-   PAYMENTS
-   ===================================================================== */
 CREATE OR ALTER PROCEDURE dbo.sp_PAYMENTS_Listele
 AS
 BEGIN
@@ -532,9 +495,6 @@ BEGIN
 END
 GO
 
-/* =====================================================================
-   INVOICES (NETTOTAL ve VATAMOUNT hesaplanmis sutunlardir)
-   ===================================================================== */
 CREATE OR ALTER PROCEDURE dbo.sp_INVOICES_Listele
 AS
 BEGIN
@@ -592,9 +552,6 @@ BEGIN
 END
 GO
 
-/* =====================================================================
-   INVOICEDETAILS
-   ===================================================================== */
 CREATE OR ALTER PROCEDURE dbo.sp_INVOICEDETAILS_Listele
 AS
 BEGIN
@@ -650,9 +607,6 @@ BEGIN
 END
 GO
 
-/* =====================================================================
-   ITEMS_PRICE_LOG (trigger log tablosu)
-   ===================================================================== */
 CREATE OR ALTER PROCEDURE dbo.sp_ITEMS_PRICE_LOG_Listele
 AS
 BEGIN
@@ -705,9 +659,6 @@ BEGIN
 END
 GO
 
-/* =====================================================================
-   ITEMS_NAME_LOG (trigger log tablosu)
-   ===================================================================== */
 CREATE OR ALTER PROCEDURE dbo.sp_ITEMS_NAME_LOG_Listele
 AS
 BEGIN
@@ -760,9 +711,6 @@ BEGIN
 END
 GO
 
-/* =====================================================================
-   SUPPLIERS_NAME_LOG (trigger log tablosu)
-   ===================================================================== */
 CREATE OR ALTER PROCEDURE dbo.sp_SUPPLIERS_NAME_LOG_Listele
 AS
 BEGIN

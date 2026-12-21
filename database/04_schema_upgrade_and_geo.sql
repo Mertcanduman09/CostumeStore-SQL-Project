@@ -1,14 +1,3 @@
-/*
-================================================================================
-  Proje      : Kostum Magazasi E-Ticaret Web Uygulamasi
-  Dosya      : database/04_schema_upgrade_and_geo.sql
-  Veritabani : SQL Server (T-SQL)
-  Aciklama   : Mevcut 40 ITEMS kaydini koruyarak CostumeStoreDB semasini
-               Foreign Key iliskileri, ADDRESSTITLE ve KDV hesaplamalariyla
-               guclendirir; Turkiye cografi hiyerarsisini eksiksiz aktarir.
-================================================================================
-*/
-
 USE CostumeStoreDB;
 GO
 
@@ -16,9 +5,6 @@ SET ANSI_NULLS ON;
 SET QUOTED_IDENTIFIER ON;
 GO
 
-/* ============================================================================
-   1. MEVCUT 40 ITEMS KORUNARAK ALT TABLOLARIN TEMIZLENMESI
-   ============================================================================ */
 DELETE FROM dbo.INVOICEDETAILS;
 DELETE FROM dbo.INVOICES;
 DELETE FROM dbo.PAYMENTS;
@@ -44,9 +30,6 @@ DBCC CHECKIDENT ('dbo.CITIES',         RESEED, 0);
 DBCC CHECKIDENT ('dbo.COUNTRIES',      RESEED, 0);
 GO
 
-/* ============================================================================
-   2. SEMA PROFESYONELLESTIRME: YENI SUTUNLAR VE FOREIGN KEY KISITLAMALARI
-   ============================================================================ */
 IF COL_LENGTH('dbo.ADDRESS', 'ADDRESSTITLE') IS NULL
 BEGIN
     ALTER TABLE dbo.ADDRESS
@@ -75,7 +58,6 @@ BEGIN
 END
 GO
 
-/* Foreign Key Iliskileri (Ana -> Alt Tablo Sirasiyla) */
 IF OBJECT_ID('dbo.FK_CITIES_COUNTRIES', 'F') IS NULL
     ALTER TABLE dbo.CITIES ADD CONSTRAINT FK_CITIES_COUNTRIES FOREIGN KEY (COUNTRYID) REFERENCES dbo.COUNTRIES (ID);
 
@@ -131,7 +113,6 @@ IF OBJECT_ID('dbo.FK_INVOICEDETAILS_ITEMS', 'F') IS NULL
     ALTER TABLE dbo.INVOICEDETAILS ADD CONSTRAINT FK_INVOICEDETAILS_ITEMS FOREIGN KEY (ITEMID) REFERENCES dbo.ITEMS (ID);
 GO
 
-/* Performans Indeksleri */
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_CITIES_COUNTRYID' AND object_id = OBJECT_ID('dbo.CITIES'))
     CREATE NONCLUSTERED INDEX IX_CITIES_COUNTRYID ON dbo.CITIES (COUNTRYID);
 IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_TOWNS_CITYID' AND object_id = OBJECT_ID('dbo.TOWNS'))
@@ -152,8 +133,4 @@ IF NOT EXISTS (SELECT 1 FROM sys.indexes WHERE name = 'IX_INVOICEDETAILS_INVOICE
     CREATE NONCLUSTERED INDEX IX_INVOICEDETAILS_INVOICEID ON dbo.INVOICEDETAILS (INVOICEID);
 GO
 
-/* ============================================================================
-   3. TURKIYE COGRAFI HIYERARSISININ YUKLENMESI (FK SIRASIYLA)
-   ============================================================================ */
-/* Not: Ulke, il, ilce ve mahalle kayitlari FK sirasiyla yuklenir. */
 GO

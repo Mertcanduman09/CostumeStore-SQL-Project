@@ -1,18 +1,9 @@
-﻿/* =====================================================================
-   CostumeStoreDB - Turkiye Cografi Veri Seti (04b)
-   Dosya: database/04b_geography_seed.sql
-   ---------------------------------------------------------------------
-   04_schema_upgrade_and_geo.sql cografi tablolari temizledikten sonra
-   bu script 1 ulke, 81 il, 957 ilce ve 53.145 mahalleyi yukler.
-   05_rich_seed_data.sql'den ONCE calistirilmalidir.
-   ===================================================================== */
-USE [CostumeStoreDB];
+﻿USE [CostumeStoreDB];
 GO
 
 SET NOCOUNT ON;
 GO
 
-/* ------------------------- COUNTRIES ------------------------- */
 IF NOT EXISTS (SELECT 1 FROM dbo.COUNTRIES)
 BEGIN
     SET IDENTITY_INSERT dbo.COUNTRIES ON;
@@ -24,7 +15,6 @@ BEGIN
 END
 GO
 
-/* ------------------------- CITIES ------------------------- */
 IF NOT EXISTS (SELECT 1 FROM dbo.CITIES)
 BEGIN
     SET IDENTITY_INSERT dbo.CITIES ON;
@@ -116,7 +106,6 @@ BEGIN
 END
 GO
 
-/* ------------------------- TOWNS ------------------------- */
 IF NOT EXISTS (SELECT 1 FROM dbo.TOWNS)
 BEGIN
     INSERT INTO dbo.TOWNS (ID, CITYID, TOWN) VALUES
@@ -1082,7 +1071,6 @@ BEGIN
 END
 GO
 
-/* ------------------------- DISTRICTS ------------------------- */
 IF NOT EXISTS (SELECT 1 FROM dbo.DISTRICTS)
 BEGIN
     SET IDENTITY_INSERT dbo.DISTRICTS ON;
@@ -54343,4 +54331,3 @@ BEGIN
     PRINT 'DISTRICTS: 53145 kayit yuklendi.';
 END
 GO
-

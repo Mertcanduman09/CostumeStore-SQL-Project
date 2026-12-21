@@ -1,13 +1,3 @@
-/*
-================================================================================
-  Proje      : Kostum Magazasi E-Ticaret Web Uygulamasi
-  Dosya      : database/02_procedures_views.sql
-  Veritabani : SQL Server (T-SQL)
-  Aciklama   : ITEMS tablosu uzerindeki 4 seviyeli kategori hiyerarsisi icin
-               View ve parametreli Stored Procedure (CRUD) yapilari.
-================================================================================
-*/
-
 USE CostumeStoreDB;
 GO
 
@@ -15,9 +5,6 @@ SET ANSI_NULLS ON;
 SET QUOTED_IDENTIFIER ON;
 GO
 
-/* ============================================================================
-   1. VIEW: Urunleri 4 seviyeli kategori ve stok bilgileriyle listeler.
-   ============================================================================ */
 CREATE OR ALTER VIEW dbo.vw_Items_Kategorili
 AS
 SELECT
@@ -34,9 +21,6 @@ SELECT
 FROM dbo.ITEMS AS i;
 GO
 
-/* ============================================================================
-   2. STORED PROCEDURE: Parametreli Urun Ekleme (sp_Items_Ekle)
-   ============================================================================ */
 CREATE OR ALTER PROCEDURE dbo.sp_Items_Ekle
     @ItemCode  VARCHAR(50),
     @ItemName  VARCHAR(120),
@@ -58,9 +42,6 @@ BEGIN
 END
 GO
 
-/* ============================================================================
-   3. STORED PROCEDURE: Parametreli Urun Listeleme (sp_Items_Listele)
-   ============================================================================ */
 CREATE OR ALTER PROCEDURE dbo.sp_Items_Listele
     @Category1 VARCHAR(50) = NULL,
     @Category2 VARCHAR(50) = NULL,
@@ -90,9 +71,6 @@ BEGIN
 END
 GO
 
-/* ============================================================================
-   4. STORED PROCEDURE: Parametreli Urun Guncelleme (sp_Items_Guncelle)
-   ============================================================================ */
 CREATE OR ALTER PROCEDURE dbo.sp_Items_Guncelle
     @ID        INT,
     @ItemCode  VARCHAR(50),
@@ -122,9 +100,6 @@ BEGIN
 END
 GO
 
-/* ============================================================================
-   5. STORED PROCEDURE: Parametreli Urun Silme (sp_Items_Sil)
-   ============================================================================ */
 CREATE OR ALTER PROCEDURE dbo.sp_Items_Sil
     @ID INT
 AS

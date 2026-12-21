@@ -1,14 +1,3 @@
-/*
-================================================================================
-  Proje      : Kostum Magazasi E-Ticaret Web Uygulamasi
-  Dosya      : database/05_rich_seed_data.sql
-  Veritabani : SQL Server (T-SQL)
-  Aciklama   : Mevcut 40 ITEMS kaydini koruyarak +85 yeni urun (toplam 125),
-               120 gercekci Turk musteri, 250 coklu adres ve 250 matematiksel
-               olarak tutarli siparis / odeme / fatura verisi olusturur.
-================================================================================
-*/
-
 USE CostumeStoreDB;
 GO
 
@@ -17,14 +6,9 @@ SET QUOTED_IDENTIFIER ON;
 SET NOCOUNT ON;
 GO
 
-/* ============================================================================
-   1. ITEMS TABLOSUNU ZENGINLESTIRME (+85 YENI URUN -> TOPLAM 125 URUN)
-      Mevcut ID 1..40 kesinlikle korunur!
-   ============================================================================ */
-
 INSERT INTO dbo.ITEMS (ITEMCODE, ITEMNAME, UNITPRICE, STOCK, CATEGORY1, CATEGORY2, CATEGORY3, CATEGORY4, BRAND)
 VALUES
-    /* --- KAFA & YUZ (+18) --- */
+
     ('KST-KY-011', 'Elm Sokağı Freddy Krueger Yanık Efektli Lateks Maske',        589.90, 20, 'Kafa & Yüz', 'Maskeler', 'Korku & Slasher',   'Freddy Krueger',     'Trick or Treat Studios'),
     ('KST-KY-012', 'IT Pennywise Kırmızı Saçlı Palyaço Tam Kafa Maskesi',         679.00, 15, 'Kafa & Yüz', 'Maskeler', 'Korku & Slasher',   'Pennywise',          'Rubies'),
     ('KST-KY-013', 'Testere (Saw) Jigsaw Billy Kukla Yüz Maskesi',                329.90, 38, 'Kafa & Yüz', 'Maskeler', 'Korku & Slasher',   'Jigsaw',             'Fun World'),
@@ -44,7 +28,6 @@ VALUES
     ('KST-KY-027', 'Elf & Peri Sivri Silikon Kulak Çifti + Işıltılı Sim Seti',    179.90, 58, 'Kafa & Yüz', 'Makyaj',   'Büyü & Fantastik',  'Elf & Peri',         'StageFX'),
     ('KST-KY-028', 'Zombi Lateks Yara İzi Protezi ve Özel Efekt Makyaj Kiti',     289.00, 36, 'Kafa & Yüz', 'Makyaj',   'Korku & Slasher',   'Zombi',              'StageFX'),
 
-    /* --- UST VUCUT (+17) --- */
     ('KST-UV-009', 'The Witcher Geralt Kurt Okulu Çivili Deri Üst Zırh',         1999.00, 10, 'Üst Vücut', 'Zırhlar',   'Oyun Evreni',       'Geralt of Rivia',    'AtölyeKos'),
     ('KST-UV-010', 'God of War Kratos Omuzluklu Spartalı Savaş Zırhı',           1749.00, 12, 'Üst Vücut', 'Zırhlar',   'Oyun Evreni',       'Kratos',             'CosplayTR'),
     ('KST-UV-011', 'Halo Master Chief Yeşil Mjolnir Göğüs Zırhı',                2199.00,  8, 'Üst Vücut', 'Zırhlar',   'Bilim Kurgu',       'Master Chief',       'Disguise'),
@@ -63,7 +46,6 @@ VALUES
     ('KST-UV-024', 'Süpermen Klasik S Armalı Kas Baskılı Uzun Kollu Tişört',      449.90, 37, 'Üst Vücut', 'Tişörtler', 'Süper Kahraman',    'Süpermen',           'FantasyWear'),
     ('KST-UV-025', 'Deadpool Zırh Desenli Kırmızı-Siyah Baskılı Üst Tişört',      439.00, 29, 'Üst Vücut', 'Tişörtler', 'Süper Kahraman',    'Deadpool',           'Marvel Legends'),
 
-    /* --- ALT VUCUT (+13) --- */
     ('KST-AV-007', 'Osmanlı Yeniçeri Kırmızı Geniş Kesim Dönem Şalvarı',          749.00, 18, 'Alt Vücut', 'Pantolonlar', 'Tarihsel & Korsan', 'Osmanlı Yeniçeri',  'AtölyeKos'),
     ('KST-AV-008', 'Geralt of Rivia Dikişli Avcı Suni Deri Pantolonu',            949.00, 16, 'Alt Vücut', 'Pantolonlar', 'Oyun Evreni',       'Geralt of Rivia',   'CosplayTR'),
     ('KST-AV-009', 'Naruto Uzumaki Kunai Kılıflı Turuncu Ninja Pantolonu',        599.90, 24, 'Alt Vücut', 'Pantolonlar', 'Anime & Manga',     'Naruto Uzumaki',    'AnimeWear'),
@@ -78,7 +60,6 @@ VALUES
     ('KST-AV-018', 'Catwoman Diz Üstü Parlak Siyah Cosplay Çizmesi',             1349.00, 11, 'Alt Vücut', 'Çizmeler',    'Süper Kahraman',    'Catwoman',          'Nocturne'),
     ('KST-AV-019', 'Vahşi Batı Şerif Mahmuzlu Kahverengi Kovboy Çizmesi',        1299.00, 14, 'Alt Vücut', 'Çizmeler',    'Tarihsel & Korsan', 'Kovboy & Şerif',    'AtölyeKos'),
 
-    /* --- TAM BOY KOSTUMLER (+15) --- */
     ('KST-TB-007', 'Wolverine Sarı-Lacivert X-Men Tam Boy Kostüm Tulumu',        1449.00, 17, 'Tam Boy Kostümler', 'Tulumlar',        'Süper Kahraman',   'Wolverine',          'Marvel Legends'),
     ('KST-TB-008', 'The Mandalorian Beskar Zırh Baskılı Tam Boy Tulum',          1599.00, 15, 'Tam Boy Kostümler', 'Tulumlar',        'Bilim Kurgu',      'The Mandalorian',    'Disguise'),
     ('KST-TB-009', 'The Flash Altın Şimşek Detaylı Tam Boy Likralı Tulum',       1349.90, 21, 'Tam Boy Kostümler', 'Tulumlar',        'Süper Kahraman',   'The Flash',          'FantasyWear'),
@@ -95,7 +76,6 @@ VALUES
     ('KST-TB-020', 'Deve Sırtında Taşınan Kovboy Komik Şişme Kostüm',            1279.00, 14, 'Tam Boy Kostümler', 'Şişme Kostümler', 'Parti & Komedi',   'Kovboy & Deve',      'PartyFun'),
     ('KST-TB-021', 'Uzay Yürüyüşü Dev Astronot Fanlı Şişme Kostüm',              1449.00, 11, 'Tam Boy Kostümler', 'Şişme Kostümler', 'Bilim Kurgu',      'Astronot',           'PartyFun'),
 
-    /* --- AKSESUAR & SILAHLAR (+14) --- */
     ('KST-AK-007', 'One Piece Roronoa Zoro Enma Mor Kınlı Katana Kılıcı',        799.00, 24, 'Aksesuar & Silahlar', 'Kılıçlar',   'Anime & Manga',     'Roronoa Zoro',       'AnimeWear'),
     ('KST-AK-008', 'The Witcher Geralt Gümüş Kurt Başlı LARP Kılıcı',            849.90, 19, 'Aksesuar & Silahlar', 'Kılıçlar',   'Oyun Evreni',       'Geralt of Rivia',    'AtölyeKos'),
     ('KST-AK-009', 'Korsan Kaptanı El Siperli Kıvrımlı Pala Kılıç',              349.90, 38, 'Aksesuar & Silahlar', 'Kılıçlar',   'Tarihsel & Korsan', 'Korsan Kaptanı',     'AtölyeKos'),
@@ -111,7 +91,6 @@ VALUES
     ('KST-AK-019', 'Batman Tırtıklı Kolçaklı Siyah Deri Görünümlü Eldiven',      399.00, 29, 'Aksesuar & Silahlar', 'Eldivenler', 'Süper Kahraman',    'Batman',             'FantasyWear'),
     ('KST-AK-020', 'Darth Vader Uzun Suni Deri İmparatorluk Eldiveni',           479.00, 25, 'Aksesuar & Silahlar', 'Eldivenler', 'Bilim Kurgu',       'Darth Vader',        'Disguise'),
 
-    /* --- EVCIL HAYVAN KOSTUMLERI (+8) --- */
     ('KST-EH-005', 'Spider-Man Kapüşonlu Kırmızı-Mavi Köpek Kostümü',            379.90, 33, 'Evcil Hayvan Kostümleri', 'Köpek Kostümleri', 'Süper Kahraman',    'Örümcek Adam',   'PetCosplay'),
     ('KST-EH-006', 'Star Wars Darth Vader Pelerinli Köpek Kostümü',              419.00, 26, 'Evcil Hayvan Kostümleri', 'Köpek Kostümleri', 'Bilim Kurgu',       'Darth Vader',    'PetCosplay'),
     ('KST-EH-007', 'Korsan Kaptanı Şapkalı ve Kancalı Köpek Kıyafeti',           429.90, 24, 'Evcil Hayvan Kostümleri', 'Köpek Kostümleri', 'Tarihsel & Korsan', 'Korsan Kaptanı', 'PetCosplay'),
@@ -121,10 +100,6 @@ VALUES
     ('KST-EH-011', 'Cadılar Bayramı Balkabağı Kapüşonlu Turuncu Kedi Kıyafeti',  259.90, 44, 'Evcil Hayvan Kostümleri', 'Kedi Kostümleri',  'Parti & Komedi',    'Balkabağı',      'PetCosplay'),
     ('KST-EH-012', 'Yeşil Sırt Dikenli Dinozor Kapüşonlu Kedi Kostümü',          289.90, 35, 'Evcil Hayvan Kostümleri', 'Kedi Kostümleri',  'Parti & Komedi',    'T-Rex Dinozor',  'PetCosplay');
 GO
-
-/* ============================================================================
-   2. 120 ADET GERCEKCI TURK MUSTERI (USERS)
-   ============================================================================ */
 
 DECLARE @FirstNames TABLE (Idx INT IDENTITY(1,1), FirstName VARCHAR(40), Gender CHAR(1));
 INSERT INTO @FirstNames (FirstName, Gender) VALUES
@@ -156,7 +131,7 @@ BEGIN
 
     DECLARE @rawUser VARCHAR(50) =
         UPPER(LEFT(@fn, 1) + '_' + @ln + '_' + CAST(@u AS VARCHAR(4)));
-    /* Turkce karakterleri kullanici adi ve e-postada ASCII'ye cevir */
+
     SET @rawUser = REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(
                    REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(REPLACE(@rawUser,
                    'Ç','C'),'Ğ','G'),'İ','I'),'Ö','O'),'Ş','S'),'Ü','U'),
@@ -193,14 +168,6 @@ BEGIN
 END
 GO
 
-/* ============================================================================
-   3. 250 ADET COKLU ADRES (ADDRESS) - Cografi Tablolar ile %100 Eslesmeli
-      1..40 arasi kullanicilara 1 adres (40)
-      41..70 arasi kullanicilara 2 adres (60)
-      71..120 arasi kullanicilara 3 adres (150) => Toplam 250 Adres!
-   ============================================================================ */
-
-/* Gercek il/ilce/mahalle havuzu (Turkiye genelinden dengeli orneklem) */
 DECLARE @GeoPool TABLE
 (
     RowNum     INT IDENTITY(1,1),
@@ -279,21 +246,14 @@ BEGIN
 END
 GO
 
-/* ============================================================================
-   4. 250 SIPARIS (ORDERS), COKLU KALEMLER (ORDERDETAILS),
-      250 ODEME (PAYMENTS), 250 FATURA (INVOICES) VE FATURA DETAYLARI
-      (Matematiksel olarak %100 tutarli; tum 120 musteri ve 125 urunu kapsar)
-   ============================================================================ */
-
 DECLARE @TotalItems INT = (SELECT COUNT(*) FROM dbo.ITEMS);
 DECLARE @ord INT = 1;
 
 WHILE @ord <= 250
 BEGIN
-    /* Tum 120 musterinin siparis vermesini garantile: ilk 120 siparis 1..120, sonrakiler dagilimli */
+
     DECLARE @oUserID INT = CASE WHEN @ord <= 120 THEN @ord ELSE ((@ord - 121) % 120) + 1 END;
 
-    /* Musteriye ait gercek adreslerden birini sec */
     DECLARE @oAddrID INT = (
         SELECT TOP 1 ID
         FROM dbo.ADDRESS
@@ -308,16 +268,15 @@ BEGIN
 
     DECLARE @newOrderID INT = SCOPE_IDENTITY();
 
-    /* Siparis icinde 2 veya 3 farkli urun kalemi */
     DECLARE @lineCount INT = CASE WHEN @ord % 3 = 0 THEN 3 ELSE 2 END;
     DECLARE @l INT = 1;
     DECLARE @orderSum DECIMAL(18, 4) = 0.0000;
 
     WHILE @l <= @lineCount
     BEGIN
-        /* Tum 125 urunun siparislerde yer almasi icin deterministik item secimi */
+
         DECLARE @pickedItemID INT = (((@ord - 1) * 2 + (@l - 1) * 41) % @TotalItems) + 1;
-        /* Ayni sipariste ayni urunun tekrar etmemesini garantile */
+
         IF EXISTS (SELECT 1 FROM dbo.ORDERDETAILS WHERE ORDERID = @newOrderID AND ITEMID = @pickedItemID)
             SET @pickedItemID = (@pickedItemID % @TotalItems) + 1;
 
@@ -335,12 +294,10 @@ BEGIN
         SET @l += 1;
     END
 
-    /* ORDERS.TOTALPRICE guncelle */
     UPDATE dbo.ORDERS
     SET TOTALPRICE = @orderSum
     WHERE ID = @newOrderID;
 
-    /* PAYMENTS: %50 Tip 1 (Kredi Karti), %50 Tip 2 (Banka/Havale), birebir toplam tutar */
     INSERT INTO dbo.PAYMENTS (ORDERID, PAYMENTTYPE, DATE_, ISOK, APPROVECODE, PAYMENTTOTAL)
     VALUES (
         @newOrderID,
@@ -351,7 +308,6 @@ BEGIN
         @orderSum
     );
 
-    /* INVOICES: Ertesi gun fatura kesimi + KDV (%20) otomatik hesaplanan NETTOTAL/VATAMOUNT */
     INSERT INTO dbo.INVOICES (ORDERID, DATE_, ADDRESSID, CARGOFICHENO, TOTALPRICE, VATRATE)
     VALUES (
         @newOrderID,
@@ -364,7 +320,6 @@ BEGIN
 
     DECLARE @newInvoiceID INT = SCOPE_IDENTITY();
 
-    /* INVOICEDETAILS: ORDERDETAILS satirlariyla birebir eslesir */
     INSERT INTO dbo.INVOICEDETAILS (INVOICEID, ORDERDETAILID, ITEMID, AMOUNT, UNITPRICE, LINETOTAL)
     SELECT @newInvoiceID, ID, ITEMID, AMOUNT, UNITPRICE, LINETOTAL
     FROM dbo.ORDERDETAILS
