@@ -51,8 +51,8 @@ namespace CustomDB.Forms
             if (definition == null) throw new ArgumentNullException("definition");
             _def = definition;
 
-            Font = new Font("Segoe UI", 9.5F);
-            Text = _def.Title + "  -  " + _def.TableName + "  (CRUD + Stored Procedure)";
+            Font = new Font("Segoe UI Emoji", 9.5F);
+            Text = UiIcons.ForTable(_def.TableName) + "  " + _def.Title + "  -  " + _def.TableName + "  (CRUD + Stored Procedure)";
             ClientSize = new Size(1420, 880);
             MinimumSize = new Size(1120, 720);
             StartPosition = FormStartPosition.CenterParent;
@@ -99,7 +99,7 @@ namespace CustomDB.Forms
         private void SetStatus(string message, bool error, bool success)
         {
             if (_lblStatus == null) return;
-            _lblStatus.Text = message;
+            _lblStatus.Text = (error ? "❌ " : (success ? "✅ " : "ℹ️ ")) + message;
             _lblStatus.ForeColor = error
                 ? Color.FromArgb(185, 28, 28)
                 : (success ? Color.FromArgb(21, 128, 61) : Color.FromArgb(71, 85, 105));

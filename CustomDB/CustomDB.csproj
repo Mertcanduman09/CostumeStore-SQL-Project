@@ -50,6 +50,7 @@
     <Compile Include="Data\DbHelper.cs" />
     <Compile Include="Data\TableDefinition.cs" />
     <Compile Include="Data\DatabaseCatalog.cs" />
+    <Compile Include="Data\UiIcons.cs" />
     <Compile Include="Forms\CrudForm.cs">
       <SubType>Form</SubType>
     </Compile>
@@ -64,6 +65,9 @@
     </Compile>
     <Compile Include="Forms\CrudForm.Triggers.cs">
       <DependentUpon>CrudForm.cs</DependentUpon>
+    </Compile>
+    <Compile Include="Forms\StoreForm.cs">
+      <SubType>Form</SubType>
     </Compile>
     <Compile Include="Form1.cs">
       <SubType>Form</SubType>
@@ -99,6 +103,9 @@
     </None>
     <None Include="..\database\07_crud_stored_procedures.sql">
       <Link>database\07_crud_stored_procedures.sql</Link>
+    </None>
+    <None Include="..\database\08_store_procedures.sql">
+      <Link>database\08_store_procedures.sql</Link>
     </None>
   </ItemGroup>
   <Import Project="$(MSBuildToolsPath)\Microsoft.CSharp.targets" />

@@ -125,6 +125,43 @@ END
 GO
 
 /* =====================================================================
+   2.1) Log tablolarinin ana tablolarla Foreign Key iliskileri
+        (Yer alan tum tablolar birbiriyle iliskili olacak sarti icin)
+   ===================================================================== */
+IF NOT EXISTS (SELECT 1
+               FROM sys.foreign_keys
+               WHERE name = N'FK_ITEMS_PRICE_LOG_ITEMS'
+                 AND parent_object_id = OBJECT_ID(N'dbo.ITEMS_PRICE_LOG'))
+BEGIN
+    ALTER TABLE dbo.ITEMS_PRICE_LOG WITH CHECK
+        ADD CONSTRAINT FK_ITEMS_PRICE_LOG_ITEMS
+        FOREIGN KEY (ITEMID) REFERENCES dbo.ITEMS(ID) ON DELETE CASCADE;
+END
+GO
+
+IF NOT EXISTS (SELECT 1
+               FROM sys.foreign_keys
+               WHERE name = N'FK_ITEMS_NAME_LOG_ITEMS'
+                 AND parent_object_id = OBJECT_ID(N'dbo.ITEMS_NAME_LOG'))
+BEGIN
+    ALTER TABLE dbo.ITEMS_NAME_LOG WITH CHECK
+        ADD CONSTRAINT FK_ITEMS_NAME_LOG_ITEMS
+        FOREIGN KEY (ITEMID) REFERENCES dbo.ITEMS(ID) ON DELETE CASCADE;
+END
+GO
+
+IF NOT EXISTS (SELECT 1
+               FROM sys.foreign_keys
+               WHERE name = N'FK_SUPPLIERS_NAME_LOG_SUPPLIERS'
+                 AND parent_object_id = OBJECT_ID(N'dbo.SUPPLIERS_NAME_LOG'))
+BEGIN
+    ALTER TABLE dbo.SUPPLIERS_NAME_LOG WITH CHECK
+        ADD CONSTRAINT FK_SUPPLIERS_NAME_LOG_SUPPLIERS
+        FOREIGN KEY (SUPPLIERID) REFERENCES dbo.SUPPLIERS(SUPPLIERID) ON DELETE CASCADE;
+END
+GO
+
+/* =====================================================================
    3) TRIGGER'LAR
    ===================================================================== */
 

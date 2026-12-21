@@ -35,18 +35,18 @@ namespace CustomDB.Forms
             };
             Label title = new Label
             {
-                Text = _def.Title + "  (" + _def.TableName + ")",
+                Text = UiIcons.ForTable(_def.TableName) + "  " + _def.Title + "  (" + _def.TableName + ")",
                 ForeColor = Color.White,
-                Font = new Font("Segoe UI", 15F, FontStyle.Bold),
+                Font = new Font("Segoe UI Emoji", 15F, FontStyle.Bold),
                 AutoSize = true,
                 Location = new Point(18, 7)
             };
             Label subtitle = new Label
             {
-                Text = "CRUD (Stored Procedure): Listele = " + _def.ReadProc + "  |  Ekle = " + _def.CreateProc +
-                       "  |  Güncelle = " + _def.UpdateProc + "  |  Sil = " + _def.DeleteProc,
+                Text = "🛠️ CRUD (Stored Procedure): 📖 Listele = " + _def.ReadProc + "  |  ➕ Ekle = " + _def.CreateProc +
+                       "  |  ✏️ Güncelle = " + _def.UpdateProc + "  |  🗑️ Sil = " + _def.DeleteProc,
                 ForeColor = Color.FromArgb(205, 222, 245),
-                Font = new Font("Segoe UI", 8.25F),
+                Font = new Font("Segoe UI Emoji", 8.25F),
                 AutoSize = false,
                 Location = new Point(21, 43),
                 Size = new Size(1000, 18),
@@ -73,7 +73,7 @@ namespace CustomDB.Forms
 
             GroupBox grpFields = new GroupBox
             {
-                Text = "Kayıt Bilgileri",
+                Text = "📝 Kayıt Bilgileri",
                 Dock = DockStyle.Fill,
                 BackColor = PanelBackColor,
                 Padding = new Padding(8),
@@ -151,15 +151,15 @@ namespace CustomDB.Forms
                 Padding = new Padding(0, 0, 0, 4)
             };
 
-            Button btnClear = MakeButton("Yeni / Temizle", Color.FromArgb(100, 116, 139), 125, 36);
+            Button btnClear = MakeButton("🧹 Yeni / Temizle", Color.FromArgb(100, 116, 139), 158, 36);
             btnClear.Click += ClearButton_Click;
-            Button btnAdd = MakeButton("Ekle (Create)", Color.FromArgb(22, 130, 93), 130, 36);
+            Button btnAdd = MakeButton("➕ Ekle (Create)", Color.FromArgb(22, 130, 93), 158, 36);
             btnAdd.Click += AddButton_Click;
-            Button btnUpdate = MakeButton("Güncelle (Update)", Color.FromArgb(37, 99, 235), 145, 36);
+            Button btnUpdate = MakeButton("✏️ Güncelle (Update)", Color.FromArgb(37, 99, 235), 172, 36);
             btnUpdate.Click += UpdateButton_Click;
-            Button btnDelete = MakeButton("Sil (Delete)", Color.FromArgb(200, 50, 50), 120, 36);
+            Button btnDelete = MakeButton("🗑️ Sil (Delete)", Color.FromArgb(200, 50, 50), 146, 36);
             btnDelete.Click += DeleteButton_Click;
-            Button btnRefresh = MakeButton("Listele / Yenile", Color.FromArgb(71, 85, 105), 135, 36);
+            Button btnRefresh = MakeButton("🔄 Listele / Yenile", Color.FromArgb(71, 85, 105), 168, 36);
             btnRefresh.Click += RefreshButton_Click;
 
             crudButtons.Controls.Add(btnClear);
@@ -171,7 +171,7 @@ namespace CustomDB.Forms
             /* Kayit listesi */
             GroupBox grpGrid = new GroupBox
             {
-                Text = "Kayıt Listesi (DataGridView) - bir satıra tıklayınca alanlar dolar",
+                Text = "📊 Kayıt Listesi (DataGridView) - bir satıra tıklayınca alanlar dolar",
                 Dock = DockStyle.Fill,
                 BackColor = PanelBackColor,
                 Padding = new Padding(8),
@@ -191,18 +191,18 @@ namespace CustomDB.Forms
             Panel gridInfo = new Panel { Dock = DockStyle.Fill, Margin = new Padding(0) };
             _lblCount = new Label
             {
-                Text = "Kayıt sayısı: -",
+                Text = "📦 Kayıt sayısı: -",
                 AutoSize = true,
                 Location = new Point(0, 3),
                 ForeColor = Color.FromArgb(55, 65, 81)
             };
             _lblMode = new Label
             {
-                Text = "Yeni kayıt modu",
+                Text = "🆕 Yeni kayıt modu",
                 AutoSize = true,
                 Location = new Point(300, 3),
                 ForeColor = AccentColor,
-                Font = new Font("Segoe UI", 9F, FontStyle.Bold)
+                Font = new Font("Segoe UI Emoji", 9F, FontStyle.Bold)
             };
             gridInfo.Controls.Add(_lblCount);
             gridInfo.Controls.Add(_lblMode);
@@ -234,7 +234,7 @@ namespace CustomDB.Forms
             };
             _lblStatus = new Label
             {
-                Text = "Hazır.",
+                Text = "✅ Hazır.",
                 Dock = DockStyle.Fill,
                 TextAlign = ContentAlignment.MiddleLeft,
                 ForeColor = Color.FromArgb(71, 85, 105),
@@ -310,7 +310,8 @@ namespace CustomDB.Forms
             {
                 return new CheckBox
                 {
-                    Text = "Evet / True",
+                    Text = "✔️ Evet / True",
+                    Font = new Font("Segoe UI Emoji", 9F),
                     AutoSize = true,
                     Checked = false,
                     Margin = new Padding(3, 6, 3, 4)
@@ -397,7 +398,7 @@ namespace CustomDB.Forms
                 BackColor = backColor,
                 ForeColor = Color.White,
                 FlatStyle = FlatStyle.Flat,
-                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+                Font = new Font("Segoe UI Emoji", 9F, FontStyle.Bold),
                 Cursor = Cursors.Hand,
                 Margin = new Padding(0, 0, 8, 4),
                 UseVisualStyleBackColor = false
@@ -430,7 +431,7 @@ namespace CustomDB.Forms
                 AutoSize = true,
                 Margin = new Padding(0, 7, 4, 0),
                 ForeColor = Color.FromArgb(80, 50, 10),
-                Font = new Font("Segoe UI", 9F, FontStyle.Bold)
+                Font = new Font("Segoe UI Emoji", 9F, FontStyle.Bold)
             };
         }
 

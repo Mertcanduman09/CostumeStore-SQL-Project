@@ -211,7 +211,7 @@ namespace CustomDB.Forms
                 _currentTable = table;
                 _grid.DataSource = table;
                 StyleGrid(_grid, _def);
-                _lblCount.Text = "Kayıt sayısı: " + table.Rows.Count.ToString(CultureInfo.CurrentCulture);
+                _lblCount.Text = "📦 Kayıt sayısı: " + table.Rows.Count.ToString(CultureInfo.CurrentCulture);
                 LoadStaticLookups();
 
                 _selectedKey = null;
@@ -273,7 +273,7 @@ namespace CustomDB.Forms
                 }
 
                 SetKeyEditorReadOnly(true);
-                SetMode("Seçili kayıt: " + _def.KeyColumn + " = " + FormatKey(keyValue));
+                SetMode("🎯 Seçili kayıt: " + _def.KeyColumn + " = " + FormatKey(keyValue));
                 PrefillTriggerInputs(row);
             }
             finally
@@ -439,7 +439,7 @@ namespace CustomDB.Forms
                 }
 
                 SetKeyEditorReadOnly(false);
-                SetMode("Yeni kayıt modu");
+                SetMode("🆕 Yeni kayıt modu");
             }
             finally
             {

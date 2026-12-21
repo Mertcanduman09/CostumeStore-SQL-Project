@@ -1,6 +1,7 @@
 ﻿using System;
 using System.Collections.Generic;
 using System.Drawing;
+using System.Drawing.Drawing2D;
 using System.Windows.Forms;
 using CustomDB.Data;
 using CustomDB.Forms;
@@ -14,9 +15,22 @@ namespace CustomDB
         public Form1()
         {
             InitializeComponent();
+            headerPanel.Paint += HeaderPanel_Paint;
             BuildTableButtons();
             tablesFlowPanel.Resize += delegate { ResizeSectionLabels(); };
             Shown += delegate { CheckConnection(); };
+        }
+
+        private void HeaderPanel_Paint(object sender, PaintEventArgs e)
+        {
+            using (LinearGradientBrush brush = new LinearGradientBrush(
+                headerPanel.ClientRectangle,
+                Color.FromArgb(20, 33, 61),
+                Color.FromArgb(76, 29, 149),
+                LinearGradientMode.Horizontal))
+            {
+                e.Graphics.FillRectangle(brush, headerPanel.ClientRectangle);
+            }
         }
 
         /// <summary>
@@ -31,10 +45,10 @@ namespace CustomDB
 
             Label intro = new Label
             {
-                Text = "Bir tablonun CRUD formunu açmak için aşağıdaki butonlardan birine tıklayın. Açılan formda Ekle / Güncelle / Sil / Listele işlemleri stored procedure'ler ile yapılır.",
+                Text = "💡 Bir tablonun CRUD formunu açmak için aşağıdaki butonlardan birine tıklayın. Açılan formda Ekle / Güncelle / Sil / Listele işlemleri stored procedure'ler ile yapılır. 🛍️ Mağaza butonu ile müşteri mağazasını açıp ürün satın alabilirsiniz.",
                 AutoSize = false,
-                Height = 26,
-                Font = new Font("Segoe UI", 9.5F),
+                Height = 44,
+                Font = new Font("Segoe UI Emoji", 9.5F),
                 ForeColor = Color.FromArgb(51, 65, 85),
                 Margin = new Padding(0, 0, 0, 4),
                 TextAlign = ContentAlignment.MiddleLeft
@@ -42,7 +56,7 @@ namespace CustomDB
             tablesFlowPanel.Controls.Add(intro);
             _sectionLabels.Add(intro);
 
-            AddSectionHeader("MAĞAZA TABLOLARI");
+            AddSectionHeader("🎭 MAĞAZA TABLOLARI");
             foreach (TableDefinition definition in DatabaseCatalog.All)
             {
                 if (!definition.TableName.EndsWith("_LOG", StringComparison.OrdinalIgnoreCase))
@@ -51,7 +65,7 @@ namespace CustomDB
                 }
             }
 
-            AddSectionHeader("TRIGGER LOG TABLOLARI");
+            AddSectionHeader("📝 TRIGGER LOG TABLOLARI");
             foreach (TableDefinition definition in DatabaseCatalog.All)
             {
                 if (definition.TableName.EndsWith("_LOG", StringComparison.OrdinalIgnoreCase))
@@ -70,8 +84,8 @@ namespace CustomDB
             {
                 Text = text,
                 AutoSize = false,
-                Height = 30,
-                Font = new Font("Segoe UI", 10.5F, FontStyle.Bold),
+                Height = 32,
+                Font = new Font("Segoe UI Emoji", 11.5F, FontStyle.Bold),
                 ForeColor = Color.FromArgb(30, 58, 95),
                 Margin = new Padding(0, 10, 0, 6),
                 TextAlign = ContentAlignment.BottomLeft
@@ -91,22 +105,27 @@ namespace CustomDB
 
         private Button CreateTableButton(TableDefinition definition)
         {
+            string icon = UiIcons.ForTable(definition.TableName);
             Button button = new Button
             {
                 Name = "btn_" + definition.TableName,
-                Text = definition.TableName + Environment.NewLine + definition.Title,
+                Text = icon + "  " + definition.TableName + Environment.NewLine + definition.Title,
                 Tag = definition,
-                Size = new Size(240, 68),
+                Size = new Size(238, 78),
                 Margin = new Padding(0, 0, 12, 12),
                 FlatStyle = FlatStyle.Flat,
                 BackColor = ButtonBackColor(definition),
                 ForeColor = Color.FromArgb(15, 23, 42),
-                Font = new Font("Segoe UI", 9F, FontStyle.Bold),
+                Font = new Font("Segoe UI Emoji", 9.5F, FontStyle.Bold),
                 TextAlign = ContentAlignment.MiddleCenter,
                 Cursor = Cursors.Hand,
                 UseVisualStyleBackColor = false
             };
-            button.FlatAppearance.BorderColor = Color.FromArgb(203, 213, 225);
+            button.FlatAppearance.BorderColor = definition.Trigger != null
+                ? Color.FromArgb(245, 158, 11)
+                : (definition.TableName.EndsWith("_LOG", StringComparison.OrdinalIgnoreCase)
+                    ? Color.FromArgb(139, 92, 246)
+                    : Color.FromArgb(203, 213, 225));
             button.FlatAppearance.BorderSize = 1;
             button.FlatAppearance.MouseOverBackColor = Color.FromArgb(219, 234, 254);
             button.Click += TableButton_Click;
@@ -136,19 +155,30 @@ namespace CustomDB
             form.Show(this);
         }
 
+        private void btnOpenStore_Click(object sender, EventArgs e)
+        {
+            StoreForm form = new StoreForm();
+            form.Show(this);
+        }
+
+        private void btnRefreshConnection_Click(object sender, EventArgs e)
+        {
+            CheckConnection();
+        }
+
         private void CheckConnection()
         {
             try
             {
                 string info = DbHelper.GetConnectionInfo();
                 footerLabel.ForeColor = Color.FromArgb(21, 128, 61);
-                footerLabel.Text = "Bağlantı: BAĞLI  •  " + info +
-                                   "     |     CRUD işlemleri Stored Procedure ile yapılır.     |     Sarı: Trigger'lı tablolar   •   Mor: Trigger log tabloları";
+                footerLabel.Text = "🟢 Bağlantı: BAĞLI  •  " + info +
+                                   "     |     🛠️ CRUD işlemleri Stored Procedure ile yapılır.     |     🟡 Trigger'lı tablolar   •   🟣 Trigger log tabloları   •   🛍️ Mağaza açık";
             }
             catch (Exception ex)
             {
                 footerLabel.ForeColor = Color.FromArgb(185, 28, 28);
-                footerLabel.Text = "Bağlantı hatası: " + ex.Message;
+                footerLabel.Text = "🔴 Bağlantı hatası: " + ex.Message;
             }
         }
     }

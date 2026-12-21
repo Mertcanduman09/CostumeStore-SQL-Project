@@ -16,7 +16,7 @@ namespace CustomDB.Forms
             TriggerDefinition trigger = _def.Trigger;
             GroupBox group = new GroupBox
             {
-                Text = "Trigger İşlemleri (ekstra butonlar, alanlar ve log DataGridView'leri)",
+                Text = "⚡ Trigger İşlemleri (ekstra butonlar, alanlar ve log DataGridView'leri)",
                 Dock = DockStyle.Fill,
                 BackColor = Color.FromArgb(255, 251, 235),
                 Padding = new Padding(8),
@@ -39,7 +39,7 @@ namespace CustomDB.Forms
                 Dock = DockStyle.Fill,
                 AutoSize = false,
                 ForeColor = Color.FromArgb(120, 53, 15),
-                Font = new Font("Segoe UI", 8.5F, FontStyle.Bold),
+                Font = new Font("Segoe UI Emoji", 8.5F, FontStyle.Bold),
                 TextAlign = ContentAlignment.MiddleLeft,
                 Margin = new Padding(2, 0, 2, 2)
             };
@@ -49,7 +49,7 @@ namespace CustomDB.Forms
             {
                 /* Fiyat trigger satiri */
                 FlowLayoutPanel priceOps = MakeFlowPanel();
-                priceOps.Controls.Add(MakeFieldLabel("Yeni Fiyat (TL):"));
+                priceOps.Controls.Add(MakeFieldLabel("💰 Yeni Fiyat (TL):"));
                 _numTriggerPrice = new NumericUpDown
                 {
                     Minimum = 0m,
@@ -60,17 +60,17 @@ namespace CustomDB.Forms
                     Margin = new Padding(0, 4, 8, 4)
                 };
                 priceOps.Controls.Add(_numTriggerPrice);
-                Button btnPrice = MakeButton("Fiyatı Güncelle (Trigger)", Color.FromArgb(180, 83, 9), 205, 32);
+                Button btnPrice = MakeButton("💾 Fiyatı Güncelle (Trigger)", Color.FromArgb(180, 83, 9), 228, 32);
                 btnPrice.Click += TriggerPriceButton_Click;
                 priceOps.Controls.Add(btnPrice);
-                Button btnRefreshLogs = MakeButton("Logları Yenile", Color.FromArgb(71, 85, 105), 125, 32);
+                Button btnRefreshLogs = MakeButton("🔄 Logları Yenile", Color.FromArgb(71, 85, 105), 150, 32);
                 btnRefreshLogs.Click += TriggerRefreshLogsButton_Click;
                 priceOps.Controls.Add(btnRefreshLogs);
                 AddRow(layout, priceOps, SizeType.AutoSize, 0F);
 
                 /* Ad trigger satiri */
                 FlowLayoutPanel nameOps = MakeFlowPanel();
-                nameOps.Controls.Add(MakeFieldLabel("Yeni Ürün Adı:"));
+                nameOps.Controls.Add(MakeFieldLabel("🏷️ Yeni Ürün Adı:"));
                 _txtTriggerName = new TextBox
                 {
                     Width = 330,
@@ -78,7 +78,7 @@ namespace CustomDB.Forms
                     Margin = new Padding(0, 5, 8, 4)
                 };
                 nameOps.Controls.Add(_txtTriggerName);
-                Button btnName = MakeButton("Ürün Adını Güncelle (Trigger)", Color.FromArgb(180, 83, 9), 225, 32);
+                Button btnName = MakeButton("🏷️ Ürün Adını Güncelle (Trigger)", Color.FromArgb(180, 83, 9), 255, 32);
                 btnName.Click += TriggerNameButton_Click;
                 nameOps.Controls.Add(btnName);
                 AddRow(layout, nameOps, SizeType.AutoSize, 0F);
@@ -87,20 +87,21 @@ namespace CustomDB.Forms
                 _logTabs = new TabControl
                 {
                     Dock = DockStyle.Fill,
-                    Margin = new Padding(0, 4, 0, 0)
+                    Margin = new Padding(0, 4, 0, 0),
+                    Font = new Font("Segoe UI Emoji", 9F)
                 };
                 _dgvPriceLog = CreateGrid(false);
                 _dgvNameLog = CreateGrid(false);
                 _dgvSupplierLog = CreateGrid(false);
-                _logTabs.TabPages.Add(MakeTab("Fiyat Logları (ITEMS_PRICE_LOG)", _dgvPriceLog));
-                _logTabs.TabPages.Add(MakeTab("Ad Logları (ITEMS_NAME_LOG)", _dgvNameLog));
-                _logTabs.TabPages.Add(MakeTab("Tedarikçi Adı Logları (SUPPLIERS_NAME_LOG)", _dgvSupplierLog));
+                _logTabs.TabPages.Add(MakeTab("💰 Fiyat Logları (ITEMS_PRICE_LOG)", _dgvPriceLog));
+                _logTabs.TabPages.Add(MakeTab("🏷️ Ad Logları (ITEMS_NAME_LOG)", _dgvNameLog));
+                _logTabs.TabPages.Add(MakeTab("🏭 Tedarikçi Adı Logları (SUPPLIERS_NAME_LOG)", _dgvSupplierLog));
                 AddRow(layout, _logTabs, SizeType.Percent, 100F);
             }
             else if (trigger.Kind == TriggerUiKind.Suppliers)
             {
                 FlowLayoutPanel ops = MakeFlowPanel();
-                ops.Controls.Add(MakeFieldLabel("Yeni Tedarikçi Adı:"));
+                ops.Controls.Add(MakeFieldLabel("🏭 Yeni Tedarikçi Adı:"));
                 _txtTriggerSupplierName = new TextBox
                 {
                     Width = 330,
@@ -108,10 +109,10 @@ namespace CustomDB.Forms
                     Margin = new Padding(0, 5, 8, 4)
                 };
                 ops.Controls.Add(_txtTriggerSupplierName);
-                Button btnSupplier = MakeButton("Tedarikçi Adını Güncelle (Trigger)", Color.FromArgb(180, 83, 9), 245, 32);
+                Button btnSupplier = MakeButton("🏭 Tedarikçi Adını Güncelle (Trigger)", Color.FromArgb(180, 83, 9), 278, 32);
                 btnSupplier.Click += TriggerSupplierNameButton_Click;
                 ops.Controls.Add(btnSupplier);
-                Button btnRefreshLogs = MakeButton("Logları Yenile", Color.FromArgb(71, 85, 105), 125, 32);
+                Button btnRefreshLogs = MakeButton("🔄 Logları Yenile", Color.FromArgb(71, 85, 105), 150, 32);
                 btnRefreshLogs.Click += TriggerRefreshLogsButton_Click;
                 ops.Controls.Add(btnRefreshLogs);
                 AddRow(layout, ops, SizeType.AutoSize, 0F);
