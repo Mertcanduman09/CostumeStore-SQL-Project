@@ -1,12 +1,35 @@
-USE CostumeStoreDB;
+﻿USE CostumeStoreDB;
 GO
 
 SET ANSI_NULLS ON;
 SET QUOTED_IDENTIFIER ON;
 GO
 
-INSERT INTO dbo.COUNTRIES (COUNTRY)
-VALUES ('TÜRKİYE');
+SET IDENTITY_INSERT dbo.COUNTRIES ON;
+INSERT INTO dbo.COUNTRIES (ID, COUNTRY) VALUES
+    (1, 'TÜRKİYE'),
+    (2, 'ALMANYA'),
+    (3, 'AMERİKA BİRLEŞİK DEVLETLERİ'),
+    (4, 'BİRLEŞİK KRALLIK'),
+    (5, 'FRANSA'),
+    (6, 'İTALYA'),
+    (7, 'İSPANYA'),
+    (8, 'HOLLANDA'),
+    (9, 'BELÇİKA'),
+    (10, 'İSVİÇRE'),
+    (11, 'AVUSTURYA'),
+    (12, 'İSVEÇ'),
+    (13, 'NORVEÇ'),
+    (14, 'DANİMARKA'),
+    (15, 'FİNLANDİYA'),
+    (16, 'POLONYA'),
+    (17, 'ÇEK CUMHURİYETİ'),
+    (18, 'YUNANİSTAN'),
+    (19, 'JAPONYA'),
+    (20, 'KANADA'),
+    (21, 'AVUSTRALYA');
+SET IDENTITY_INSERT dbo.COUNTRIES OFF;
+DBCC CHECKIDENT ('dbo.COUNTRIES', RESEED, 21);
 GO
 
 INSERT INTO dbo.CITIES (COUNTRYID, CITY)

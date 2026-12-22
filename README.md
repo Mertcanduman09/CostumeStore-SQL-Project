@@ -1,12 +1,13 @@
 ﻿# Kostüm Mağazası E-Ticaret Projesi — CostumeStoreDB + WinForms Yönetim Paneli (`CustomDB`)
 
-SQL Server (T-SQL) veritabanı mimarisi ve C# WinForms yönetim uygulaması üzerine kurgulanan **Kostüm Mağazası E-Ticaret** projesidir. Türkiye genelinde hiyerarşik adres sistemi, 4 katmanlı kostüm/cosplay kataloğu, stok takibi, çoklu müşteri adresleri, sipariş, ödeme ve KDV hesaplamalı faturalandırma süreçlerini uçtan uca yönetir.
+SQL Server (T-SQL) veritabanı mimarisi ve C# WinForms yönetim uygulaması üzerine kurgulanan **Kostüm Mağazası E-Ticaret** projesidir. **21 ülkeye** yayılan hiyerarşik adres sistemi (161 şehir, 1.117 ilçe, 53.465 mahalle), 4 katmanlı kostüm/cosplay kataloğu, stok takibi, çoklu müşteri adresleri, sipariş, ödeme ve KDV hesaplamalı faturalandırma süreçlerini uçtan uca yönetir.
 
-Bu sürümde projeye üç büyük katman eklendi:
+Bu sürümde projeye dört büyük katman eklendi:
 
 1. **Veritabanı katmanı:** `SUPPLIERS` tablosu ve `ITEMS.SUPPLIERID` ilişkisi, üç adet trigger log tablosu (`ITEMS_PRICE_LOG`, `ITEMS_NAME_LOG`, `SUPPLIERS_NAME_LOG`) ve bu log tablolarını ana tablolara bağlayan `ON DELETE CASCADE` yabancı anahtarları, fiyat / ürün adı / tedarikçi adı değişikliklerini loglayan üç `AFTER UPDATE` trigger'ı, `ITEMS` tablosunda silmeyi engelleyen bir `INSTEAD OF DELETE` trigger'ı ve **tüm 16 tablo için** stored procedure tabanlı CRUD işlemleri.
 2. **WinForms yönetim uygulaması (`CustomDB`):** Ana formda veritabanındaki her tablo için ikonlu bir buton; butona basıldığında o tabloya bağlı yeni bir CRUD formu açılır. Formlarda Ekle / Güncelle / Sil / Listele işlemleri yalnızca **stored procedure** çağrılarıyla yapılır. Trigger uygulanan tablolarda (`ITEMS`, `SUPPLIERS`) ekstra butonlar, `TextBox` / `NumericUpDown` alanları ve `DataGridView` log görüntüleyicileri bulunur.
 3. **🛍️ Mağaza (satın alma) ekranı (`StoreForm`):** Müşterilerin ürün kartlarını inceleyip (arama, kategori, sıralama, stok filtresi) sepete ekleyebildiği, müşteri/adres/ödeme tipi seçip tek transaction'da satın alma yapabildiği ekran. Satın alma `sp_MAGAZA_SatinAl` prosedürü ile `ORDERS`, `ORDERDETAILS`, `PAYMENTS`, `INVOICES`, `INVOICEDETAILS` kayıtlarını oluşturur ve `ITEMS.STOCK` değerlerini düşürür; ekranda anlık makbuz/fatura özeti gösterilir.
+4. **🌍 Çok ülke genişletmesi ve diyagram:** `COUNTRIES` **21 ülkeye** genişletildi (Türkiye + 20 ülke); yeni ülkeler için 80 şehir, 160 ilçe, 320 mahalle, 40 uluslararası müşteri, 80 adres ve 40 sipariş (detay/ödeme/fatura dahil) üretildi. Ayrıca SSMS Database Diagram olarak hazırlanan **`Diagram_0`** (16 tablo, 22 FK) `database/09_diagram.sql` ile depoya eklendi.
 
 > Bu README, projenin tüm aşamalarını adım adım plan olarak listeler; tamamlanan her adım `[x]` ile işaretlidir.
 
@@ -31,8 +32,8 @@ Bu sürümde projeye üç büyük katman eklendi:
 | Katman | Teknoloji | Ayrıntı |
 | :--- | :--- | :--- |
 | **Veritabanı** | Microsoft SQL Server (T-SQL) | `CostumeStoreDB`, `Turkish_CI_AS` sıralama |
-| **Tablo yapısı** | 16 kullanıcı tablosu, 22 Foreign Key | 12 mağaza tablosu + `SUPPLIERS` + 3 trigger log tablosu; **her tablo en az bir FK ile ilişkilidir** |
-| **Programatik nesneler** | 4 trigger, 70 stored procedure, 1 view, 13 nonclustered index | `vw_Items_Kategorili` korunur |
+| **Tablo yapısı** | 16 uygulama tablosu, 22 Foreign Key | 12 mağaza tablosu + `SUPPLIERS` + 3 trigger log tablosu; **her tablo en az bir FK ile ilişkilidir** (SSMS diyagramını saklayan `dbo.sysdiagrams` destek tablosu hariç) |
+| **Programatik nesneler** | 4 trigger, 70 uygulama stored procedure, 1 view, 13 nonclustered index | `vw_Items_Kategorili` korunur; ek olarak 7 SSMS diyagram destek prosedürü + `dbo.fn_diagramobjects` ve `Diagram_0` diyagramı |
 | **Uygulama** | C# WinForms (.NET Framework 4.7.2) | `CustomDB` projesi, klasik (eski usul) `.csproj`, C# 7.3 uyumlu; ikonlu yönetim paneli + `CrudForm` + `StoreForm` |
 | **Veri erişimi** | ADO.NET (`System.Data.SqlClient`) | Tüm CRUD işlemleri stored procedure ile; parametre adları `DbHelper` içinde eşlenir |
 | **Yapılandırma** | `App.config` → `connectionStrings["CostumeStoreDB"]` | Varsayılan: `Data Source=localhost;Initial Catalog=CostumeStoreDB;Integrated Security=True;TrustServerCertificate=True;` |
@@ -49,13 +50,14 @@ Bu sürümde projeye üç büyük katman eklendi:
 ├── database/                              # SQL Server kurulum ve değişiklik script'leri
 │   ├── 01_schema.sql                      # 12 tablolu temel şema + FK'ler (DB'yi sıfırdan kurar)
 │   ├── 02_procedures_views.sql            # vw_Items_Kategorili + ITEMS temel CRUD proc'ları
-│   ├── 03_seed_data.sql                   # Coğrafya + ilk ürün/sipariş örnek verileri
+│   ├── 03_seed_data.sql                   # 21 ülke + ilk şehir/ilçe/mahalle, örnek kullanıcı/adres/ürün/sipariş verileri
 │   ├── 04_schema_upgrade_and_geo.sql      # ADDRESSTITLE, KDV hesaplamaları, FK/indeksler (coğrafi tabloları temizler)
-│   ├── 04b_geography_seed.sql             # ★ Türkiye coğrafi veri seti: 1 ülke, 81 il, 957 ilçe, 53.145 mahalle
-│   ├── 05_rich_seed_data.sql              # 125 ürün, 120 müşteri, 250 adres/sipariş/ödeme/fatura (04b'den sonra çalışır)
+│   ├── 04b_geography_seed.sql             # ★ 21 ülke coğrafi veri seti: 21 ülke, 161 şehir, 1.117 ilçe, 53.465 mahalle
+│   ├── 05_rich_seed_data.sql              # 125 ürün, 160 müşteri (120 TR + 40 uluslararası), 330 adres, 290 sipariş/ödeme/fatura (04b'den sonra çalışır)
 │   ├── 06_triggers_and_tables.sql         # ★ SUPPLIERS, log tabloları + FK'leri, 4 trigger, ITEMS/trigger proc'ları
 │   ├── 07_crud_stored_procedures.sql      # ★ Tüm tablolar için Listele/Ekle/Güncelle/Sil proc'ları
-│   └── 08_store_procedures.sql            # ★ Mağaza satın alma prosedürü (sp_MAGAZA_SatinAl)
+│   ├── 08_store_procedures.sql            # ★ Mağaza satın alma prosedürü (sp_MAGAZA_SatinAl)
+│   └── 09_diagram.sql                     # ★ SSMS Database Diagram 'Diagram_0' (16 tablo, 22 FK) + sysdiagrams destek nesneleri
 ├── docs/
 │   └── screenshots/                       # README'de kullanılan uygulama ekran görüntüleri (PNG)
 └── CustomDB/                              # WinForms yönetim uygulaması
@@ -94,10 +96,10 @@ Bu sürümde projeye üç büyük katman eklendi:
 - [x] `sp_Items_Listele`, `sp_Items_Ekle`, `sp_Items_Guncelle`, `sp_Items_Sil` prosedürlerinin yazılması (bu prosedürler sonraki aşamada bozulmadan korunmuştur)
 
 ### Aşama 3 — Zengin Veri Seti (`database/03_seed_data.sql`, `04_schema_upgrade_and_geo.sql`, `05_rich_seed_data.sql`)
-- [x] Türkiye coğrafi hiyerarşisinin veritabanına aktarılmış olması: `1` ülke, `81` il, `957` ilçe, `53.145` mahalle — bu veriler artık `database/04b_geography_seed.sql` ile depodan yüklenebilir (bkz. Bölüm 6.2)
+- [x] Çok ülkeli coğrafi hiyerarşinin veritabanına aktarılmış olması: `21` ülke, `161` şehir, `1.117` ilçe, `53.465` mahalle (Türkiye'nin 81 ili + 20 yeni ülkenin 80 şehri) — bu veriler artık `database/04b_geography_seed.sql` ile depodan yüklenebilir (bkz. Bölüm 6.2)
 - [x] 6 ana kategori ve 20 alt kategori altında `125` kostüm/cosplay ürünü
-- [x] `120` müşteri (`USERS`) ve `250` çoklu adres (`ADDRESS`)
-- [x] `250` sipariş (`ORDERS`), `583` sipariş detayı (`ORDERDETAILS`), `250` ödeme (`PAYMENTS`), `250` fatura (`INVOICES`), `583` fatura detayı (`INVOICEDETAILS`)
+- [x] `160` müşteri (`USERS`: 120 Türk + 40 uluslararası) ve `330` çoklu adres (`ADDRESS`)
+- [x] `290` sipariş (`ORDERS`), `683` sipariş detayı (`ORDERDETAILS`), `290` ödeme (`PAYMENTS`), `290` fatura (`INVOICES`), `683` fatura detayı (`INVOICEDETAILS`)
 
 ### Aşama 4 — Trigger'lar, Log Tabloları ve Tedarikçi Yönetimi (`database/06_triggers_and_tables.sql`)
 - [x] Değişiklik öncesi veritabanı yedeğinin alınması (`CostumeStoreDB_before_changes.bak`)
@@ -163,9 +165,9 @@ Bu sürümde projeye üç büyük katman eklendi:
 - [x] Bağlantı ve 17 formun yüklenmesini kapsayan smoke testi (12 mağaza tablosu + `SUPPLIERS` + 3 log tablosu + ilgili formlar)
 - [x] Otomatik test paketi ile **19 senaryonun tamamının** geçmesi (CRUD'lar, bağlı ComboBox, BRAND otomatik dolum, trigger'lar, INSTEAD OF DELETE engeli, log formları, Form1 ikon/buton kontrolü, mağaza satın alma akışı, mağaza hata kontrolleri)
 - [x] `Form1`, `ITEMS`, `SUPPLIERS`, `ADDRESS` ve `StoreForm` (sepet dolu + satın alma sonrası makbuz) formlarının görsel yerleşim kontrolü
-- [x] `database/01 → 08` script'lerinin sıfırdan kurulumda uçtan uca çalıştırılması ve sonuç veritabanının doğrulanması (16 tablo, 70 prosedür, 4 trigger, 22 FK, 13 nonclustered index)
+- [x] `database/01 → 09` script'lerinin sıfırdan kurulumda uçtan uca çalıştırılması ve sonuç veritabanının doğrulanması (16 uygulama tablosu + `sysdiagrams`, 70 uygulama prosedürü + 7 diyagram destek prosedürü, 4 trigger, 22 FK, 13 nonclustered index, `Diagram_0`)
 - [x] Uygulamanın başlatılıp ana pencerenin açıldığının doğrulanması
-- [x] Test sonrası veritabanının başlangıç haline döndürülmesi (125 ürün, 15 tedarikçi, 0 log, tüm trigger'lar etkin)
+- [x] Test sonrası veritabanının `CostumeStoreDB_clean_v4.bak` temiz yedeğinden geri yüklenmesi (125 ürün, 15 tedarikçi, tüm trigger'lar etkin); örnek trigger log kayıtları (`6/4/4`) stored procedure'lerle yeniden üretildi
 
 ### Aşama 11 — Dokümantasyon ve GitHub
 - [x] Veritabanı script'lerinin depo düzenine uygun adlandırılması (`database/06_triggers_and_tables.sql`, `database/07_crud_stored_procedures.sql`)
@@ -175,13 +177,23 @@ Bu sürümde projeye üç büyük katman eklendi:
 
 ### Aşama 12 — Log FK'leri, Coğrafi Veri Script'i, Mağaza ve Görsel İyileştirmeler
 - [x] Log tablolarına `ON DELETE CASCADE` yabancı anahtarların eklenmesi (`database/06_triggers_and_tables.sql` içinde idempotent olarak) — ana ürün/tedarikçi silindiğinde log kayıtları da temizlenir, tedarikçi silme log varken FK hatası vermez
-- [x] `database/04b_geography_seed.sql` dosyasının oluşturulması: `COUNTRIES` (1), `CITIES` (81), `TOWNS` (957, manuel ID'ler `IDENTITY_INSERT` olmadan), `DISTRICTS` (53.145, `IDENTITY_INSERT ON` + `RESEED`) — 04 ile 05 arasındaki coğrafi veri boşluğu kapatıldı
+- [x] `database/04b_geography_seed.sql` dosyasının oluşturulması: `COUNTRIES` (21 ülke; ilk sürümde 1), `CITIES` (161; ilk sürümde 81), `TOWNS` (1.117; ilk sürümde 957, manuel ID'ler `IDENTITY_INSERT` olmadan), `DISTRICTS` (53.465; ilk sürümde 53.145, `IDENTITY_INSERT ON` + `RESEED`) — 04 ile 05 arasındaki coğrafi veri boşluğu kapatıldı; 22 Aralık 2026'da 21 ülkeye genişletildi
 - [x] `database/08_store_procedures.sql`: `sp_MAGAZA_SatinAl @USERID, @ADDRESSID, @PAYMENTTYPE, @SepetJson` — JSON sepeti `OPENJSON` ile çözer, müşteri/adres/ödeme/stok doğrulamalarını yapar, tek transaction içinde `ORDERS` → `ORDERDETAILS` → `PAYMENTS` → `INVOICES` → `INVOICEDETAILS` kayıtlarını oluşturur, `ITEMS.STOCK` değerlerini düşürür ve makbuz özetini döndürür; hata durumunda `ROLLBACK`
 - [x] `Forms/StoreForm.cs`: ürün kartları (kategori ikonu, ad, marka, fiyat, stok), arama / kategori / sıralama / "sadece stokta olanlar" filtreleri, sepet (artır / azalt / çıkar / temizle, toplam), müşteriye göre filtrelenen adres listesi, ödeme tipi seçimi, satın al butonu ve makbuz paneli
 - [x] `Data/UiIcons.cs` ve tüm formlarda (`Form1`, `CrudForm`, `StoreForm`) ikonlu başlık, buton, grup kutusu ve durum mesajları; ikonların her makinede görünmesi için `Segoe UI Emoji` yazı tipi
 - [x] `Form1` başlığına "🛍️ Mağazayı Aç" butonu ve gradient başlık; `Form1` tablo butonlarına tabloya özel ikonlar
 - [x] Ekran görüntülerinin `docs/screenshots/` altına eklenmesi ve README'de gösterilmesi
-- [x] Commit geçmişinin düzenlenmesi: **5 commit** — 9 Aralık 2026 (2 commit: şema + seed/README), 13 Aralık 2026, 15 Aralık 2026 ve 21 Aralık 2026 (mağaza, log FK'leri, coğrafi seed, ikonlu arayüz, README)
+- [x] Commit geçmişinin düzenlenmesi: **7 commit** — 9 Aralık 2026 (2 commit: şema + seed/README), 13 Aralık 2026, 15 Aralık 2026, 21 Aralık 2026 (mağaza, log FK'leri, coğrafi seed, ikonlu arayüz, README) ve 22 Aralık 2026 (2 commit: SQL yorumlarının temizlenmesi + 21 ülke genişletmesi ve diyagram)
+
+### Aşama 13 — Çok Ülkeli Coğrafya Genişletmesi ve Veritabanı Diyagramı (`03`, `04b`, `05`, `09`)
+- [x] `COUNTRIES` tablosunun **21 ülkeye** genişletilmesi: Türkiye (`ID = 1`) + 20 yeni ülke (`ID = 2–21`): ALMANYA, AMERİKA BİRLEŞİK DEVLETLERİ, BİRLEŞİK KRALLIK, FRANSA, İTALYA, İSPANYA, HOLLANDA, BELÇİKA, İSVİÇRE, AVUSTURYA, İSVEÇ, NORVEÇ, DANİMARKA, FİNLANDİYA, POLONYA, ÇEK CUMHURİYETİ, YUNANİSTAN, JAPONYA, KANADA, AVUSTRALYA
+- [x] `database/03_seed_data.sql`: ilk seed'deki `COUNTRIES` bloğunun 21 ülke ile (`IDENTITY_INSERT dbo.COUNTRIES ON`, `ID` 1–21, `RESEED 21`) güncellenmesi
+- [x] `database/04b_geography_seed.sql`: yeni ülkelere 4'er şehir (`CITIES` `ID` 82–161, +80), şehir başına 2 ilçe (`TOWNS` `ID` 1008–1167, +160, identity değil), ilçe başına 2 mahalle (`DISTRICTS` `ID` 53146–53465, +320, `IDENTITY_INSERT ON` + `RESEED 53465`) eklenmesi; toplam **161 şehir / 1.117 ilçe / 53.465 mahalle**
+- [x] `database/05_rich_seed_data.sql`: her yeni ülkeden 2'şer uluslararası müşteri (`USERS` `ID` 121–160, +40; ASCII kullanıcı adı/e-posta, ülke telefon kodları), her müşteriye 2 adres (`ADDRESS` `ID` 251–330, +80; biri "Ev Adresi" biri "İş Adresi", kendi ülkesinin şehir → ilçe → mahalle hiyerarşisinde, ülkeye özgü cadde adı ve 5 haneli posta kodu) ve her müşteriye 1 sipariş (`ORDERS` 251–290 + `ORDERDETAILS`, `PAYMENTS`, `INVOICES`, `INVOICEDETAILS`; +40 sipariş, +100 detay) eklenmesi — toplam **160 müşteri / 330 adres / 290 sipariş / 683 sipariş detayı**
+- [x] Mevcut 120 Türk müşteri, 250 adres, 250 sipariş ve 583 detayın korunması; uluslararası blokların yalnızca yeni ID aralıklarına yazması
+- [x] `database/09_diagram.sql`: SSMS Database Diagram olarak hazırlanan `Diagram_0` tanımının (16 tablo, 22 FK, `varbinary(max)` 91.652 bayt) 0x hex literal olarak depoya alınması; `dbo.sysdiagrams` tablosu ve 7 diyagram destek prosedürü + `dbo.fn_diagramobjects` idempotent (`CREATE OR ALTER`) kurulup tanımın `sp_creatediagram` / `sp_alterdiagram` ile eklenmesi/güncellenmesi
+- [x] `01 → 09` sıfırdan kurulumun, FK tutarlılık kontrollerinin (adres → ülke/şehir/ilçe/mahalle, sipariş → detay/ödeme/fatura, yetim kayıt) ve 19 senaryoluk otomatik test paketinin yeni veri setiyle doğrulanması
+- [x] README'nin yeni sayılar, `04b` / `09_diagram.sql`, diyagram bölümü ve kapsam notuyla güncellenmesi
 
 ### Gelecek / Yol Haritası (Henüz Yapılmadı)
 - [ ] C# ASP.NET Core web arayüzünün geliştirilmesi
@@ -197,22 +209,26 @@ Bu sürümde projeye üç büyük katman eklendi:
 
 | Modül | Tablo | Kayıt Sayısı | Açıklama |
 | :--- | :--- | :---: | :--- |
-| **Konum** | `COUNTRIES` | 1 | Türkiye kaydı |
-| | `CITIES` | 81 | Türkiye'nin 81 ili |
-| | `TOWNS` | 957 | Tüm ilçeler (`ID` manuel atanır, identity değildir) |
-| | `DISTRICTS` | 53.145 | Mahalle ve semtler |
-| **Müşteri & Adres** | `USERS` | 120 | Müşteri profili, iletişim, cinsiyet ve doğum tarihi |
-| | `ADDRESS` | 250 | Müşteri başına 1–3 adres (`ADDRESSTITLE`) |
+| **Konum** | `COUNTRIES` | 21 | Türkiye (`ID = 1`) + 20 ülke (`ID = 2–21`) |
+| | `CITIES` | 161 | Türkiye'nin 81 ili (`ID = 1–81`) + yeni ülkelerin 80 şehri (`ID = 82–161`, her ülkede 4) |
+| | `TOWNS` | 1.117 | Türkiye'nin 957 ilçesi (`ID = 1–1007`) + yeni ülkelerin 160 ilçesi (`ID = 1008–1167`, şehir başına 2); `ID` manuel atanır, identity değildir |
+| | `DISTRICTS` | 53.465 | Türkiye'nin 53.145 mahallesi + yeni ülkelerin 320 mahallesi (`ID = 53146–53465`, ilçe başına 2) |
+| **Müşteri & Adres** | `USERS` | 160 | 120 Türk müşteri (`ID = 1–120`) + 20 yeni ülkenin her birinden 2'şer uluslararası müşteri (`ID = 121–160`); profil, iletişim, cinsiyet ve doğum tarihi |
+| | `ADDRESS` | 330 | 250 Türk adresi (`ID = 1–250`) + uluslararası müşterilere 2'şer adres (`ID = 251–330`, 1 Ev + 1 İş); müşteri başına 1–3 adres (`ADDRESSTITLE`) |
 | **Ürün Kataloğu** | `ITEMS` | 125 | 4 katmanlı kategori (`CATEGORY1..4`), `ITEMCODE`, `UNITPRICE`, `STOCK`, `BRAND`, `SUPPLIERID` |
 | **Tedarikçi** | `SUPPLIERS` | 15 | ★ Yeni: `SUPPLIERID`, `SUPPLIERNAME` |
-| **Sipariş & Ödeme & Fatura** | `ORDERS` | 250 | Sipariş üst bilgileri ve toplam tutar |
-| | `ORDERDETAILS` | 583 | Sipariş kalemleri (`AMOUNT * UNITPRICE = LINETOTAL`) |
-| | `PAYMENTS` | 250 | Ödeme tipi, onay kodu ve toplam tutar |
-| | `INVOICES` | 250 | Kargo fiş no, KDV oranı (`%20`), hesaplanmış `NETTOTAL` / `VATAMOUNT` |
-| | `INVOICEDETAILS` | 583 | Sipariş kalemleriyle eşleşen fatura satırları |
+| **Sipariş & Ödeme & Fatura** | `ORDERS` | 290 | Türkiye'deki 250 sipariş + uluslararası müşterilere 40 sipariş (`ID = 251–290`); sipariş üst bilgileri ve toplam tutar |
+| | `ORDERDETAILS` | 683 | Türkiye'deki 583 kalem + uluslararası 40 siparişin 100 kalemi (`AMOUNT * UNITPRICE = LINETOTAL`) |
+| | `PAYMENTS` | 290 | Türkiye'deki 250 ödeme + uluslararası 40 ödeme; ödeme tipi, onay kodu ve toplam tutar |
+| | `INVOICES` | 290 | Türkiye'deki 250 fatura + uluslararası 40 fatura; kargo fiş no, KDV oranı (`%20`), hesaplanmış `NETTOTAL` / `VATAMOUNT` |
+| | `INVOICEDETAILS` | 683 | Türkiye'deki 583 satır + uluslararası 100 satır; sipariş kalemleriyle eşleşen fatura satırları |
 | **Trigger Log** | `ITEMS_PRICE_LOG` | 0 (başlangıçta) | ★ Yeni: ürün fiyat değişim log'u |
 | | `ITEMS_NAME_LOG` | 0 (başlangıçta) | ★ Yeni: ürün adı değişim log'u |
 | | `SUPPLIERS_NAME_LOG` | 0 (başlangıçta) | ★ Yeni: tedarikçi adı değişim log'u |
+
+Ülke dağılımı: Türkiye 81 il / 120 müşteri / 250 adres / 250 sipariş; yeni 20 ülkenin her birinde 4 şehir, 8 ilçe, 16 mahalle, 2 müşteri, 4 adres ve 2 sipariş bulunur. Yeni ülkeler: ALMANYA, AMERİKA BİRLEŞİK DEVLETLERİ, BİRLEŞİK KRALLIK, FRANSA, İTALYA, İSPANYA, HOLLANDA, BELÇİKA, İSVİÇRE, AVUSTURYA, İSVEÇ, NORVEÇ, DANİMARKA, FİNLANDİYA, POLONYA, ÇEK CUMHURİYETİ, YUNANİSTAN, JAPONYA, KANADA, AVUSTRALYA.
+
+Uluslararası veri üretimi (`database/05_rich_seed_data.sql`): Her yeni ülkeden 2 müşteri (ASCII ad/kullanıcı adı/e-posta, `E`/`K` cinsiyet, ülke telefon koduyla `TELNR1`/`TELNR2`), her müşteri için 1 "Ev Adresi" + 1 "İş Adresi" (biri kendi şehrinde, diğeri ülkesindeki başka bir şehirde; ülkeye özgü cadde adı, 5 haneli posta kodu, `NO`/`D` kapı/bina numarası) ve her müşteri için 1 sipariş (2–3 kalem, ödeme `ISOK = 1`, `%20` KDV'li fatura ve birebir `INVOICEDETAILS` satırları) üretilir. Temiz kurulumda trigger log tabloları boştur; canlı çalışma veritabanındaki `6/4/4` örnek log kaydı `sp_ITEMS_FiyatGuncelle`, `sp_ITEMS_AdGuncelle` ve `sp_SUPPLIERS_AdGuncelle` çağrılarıyla oluşturulmuştur.
 
 ### 4.2 Yeni Tablolar (`database/06_triggers_and_tables.sql`)
 
@@ -326,15 +342,46 @@ Genel kurallar:
 
 Script'ler `GO` ayraçları ve `USE CostumeStoreDB` ifadeleri içerir; Türkçe karakterler için `sqlcmd` **`-f 65001`** (UTF-8) ile çalıştırılmalıdır.
 
-Mevcut bir `CostumeStoreDB` (01–05 aşamaları uygulanmış) üzerine yeni değişiklikleri uygulamak için (sıfırdan kurulumun tam sırası için bkz. Bölüm 6.2):
+Mevcut bir `CostumeStoreDB` üzerine trigger/log/CRUD, mağaza ve diyagram değişikliklerini uygulamak için (sıfırdan kurulumun tam sırası için bkz. Bölüm 6.2):
 
 ```powershell
 sqlcmd -S localhost -E -C -d CostumeStoreDB -f 65001 -b -i database\06_triggers_and_tables.sql
 sqlcmd -S localhost -E -C -d CostumeStoreDB -f 65001 -b -i database\07_crud_stored_procedures.sql
 sqlcmd -S localhost -E -C -d CostumeStoreDB -f 65001 -b -i database\08_store_procedures.sql
+sqlcmd -S localhost -E -C -d CostumeStoreDB -f 65001 -b -i database\09_diagram.sql
 ```
 
-> `06_triggers_and_tables.sql`, `07_crud_stored_procedures.sql` ve `08_store_procedures.sql` idempotent yazılmıştır (`IF OBJECT_ID`, `COL_LENGTH`, `IF NOT EXISTS`, `CREATE OR ALTER`); güvenle tekrar çalıştırılabilir.
+> `06_triggers_and_tables.sql`, `07_crud_stored_procedures.sql`, `08_store_procedures.sql` ve `09_diagram.sql` idempotent yazılmıştır (`IF OBJECT_ID`, `COL_LENGTH`, `IF NOT EXISTS`, `CREATE OR ALTER`, `sp_creatediagram` / `sp_alterdiagram`); güvenle tekrar çalıştırılabilir. Mevcut veritabanı eski tek ülkeli veri setiyle kurulduysa 21 ülkelik veri için `04` → `04b` → `05` → `06` → `07` → `08` → `09` sırasıyla veri katmanı yeniden yüklenmelidir (`04_schema_upgrade_and_geo.sql` coğrafya, kullanıcı, adres ve sipariş verilerini temizler).
+
+### 4.6 Veritabanı Diyagramı (ER) — `Diagram_0`
+
+SSMS **Database Diagrams** ile hazırlanan ilişki diyagramı `CostumeStoreDB` içinde `dbo.sysdiagrams` tablosunda saklanır:
+
+| Özellik | Değer |
+| :--- | :--- |
+| Diyagram adı | `Diagram_0` |
+| `diagram_id` / `principal_id` / `version` | `1` / `1` (`dbo`) / `1` |
+| `definition` boyutu | `91.652` bayt (`varbinary(max)`) |
+| Kapsam | 16 uygulama tablosunun tamamı + 22 yabancı anahtar ilişkisi |
+| Tablolar | `ADDRESS`, `CITIES`, `COUNTRIES`, `DISTRICTS`, `INVOICEDETAILS`, `INVOICES`, `ITEMS`, `ITEMS_NAME_LOG`, `ITEMS_PRICE_LOG`, `ORDERDETAILS`, `ORDERS`, `PAYMENTS`, `SUPPLIERS`, `SUPPLIERS_NAME_LOG`, `TOWNS`, `USERS` |
+| Depo dosyası | `database/09_diagram.sql` |
+
+`database/09_diagram.sql` şunları idempotent biçimde yapar:
+
+1. `dbo.sysdiagrams` tablosu yoksa oluşturur (`PK_sysdiagrams`, `UK_principal_name`).
+2. SSMS diyagram destek nesnelerini `CREATE OR ALTER` ile kurar/günceller: `dbo.fn_diagramobjects`, `sp_helpdiagrams`, `sp_helpdiagramdefinition`, `sp_creatediagram`, `sp_alterdiagram`, `sp_renamediagram`, `sp_dropdiagram`, `sp_upgraddiagrams`.
+3. `Diagram_0` tanımını 0x hex literalden `VARBINARY(MAX)` değişkene yükler; diyagram yoksa `sp_creatediagram`, varsa `sp_alterdiagram` ile yazar.
+
+Diyagramı SSMS'de görüntülemek için `CostumeStoreDB` → **Database Diagrams** → `Diagram_0` açılır. Tanımı SQL ile doğrulamak için:
+
+```sql
+EXEC dbo.sp_helpdiagramdefinition @diagramname = N'Diagram_0', @owner_id = 1;
+-- veya:
+SELECT diagram_id, name, principal_id, version, DATALENGTH(definition) AS Boyut
+FROM dbo.sysdiagrams;
+```
+
+> **Not:** `dbo.sysdiagrams` bir SQL Server / SSMS destek tablosudur (`is_ms_shipped = 0` döndüğü için `sys.tables` sayımına dahil olur); uygulama tablosu sayısı **16**'dır. `09_diagram.sql` ile getirilen 7 prosedür + 1 fonksiyon diyagram destek nesneleridir; uygulama stored procedure sayısı **70** olarak kalır. `09_diagram.sql` her çalıştırıldığında aynı tanımı yazdığı için diyagram SHA-256 özeti değişmez.
 
 ---
 
@@ -403,7 +450,7 @@ Tablo bazlı özet:
 | `COUNTRIES` | `ID` (`tinyint`, identity) | Tek metin alanı: Ülke Adı |
 | `CITIES` | `ID` (`smallint`, identity) | `COUNTRYID` lookup |
 | `TOWNS` | `ID` (`int`, **identity değil**) | `CITYID` lookup; yeni kayıtta sonraki ID önerilir |
-| `DISTRICTS` | `ID` (`int`, identity) | `TOWNID` lookup; 53.145 kayıt nedeniyle liste yüklemesi birkaç saniye sürebilir |
+| `DISTRICTS` | `ID` (`int`, identity) | `TOWNID` lookup; 53.465 kayıt nedeniyle liste yüklemesi birkaç saniye sürebilir |
 | `USERS` | `ID` | Tarih alanları `DateTimePicker`; `GENDER` 1 karakter |
 | `ADDRESS` | `ID` | 5 lookup alanı; `TOWNID → DISTRICTID` bağlı seçim; varsayılan başlık "Ev Adresi" |
 | `ITEMS` | `ID` | `SUPPLIERID` lookup + salt okunur `BRAND`; **trigger paneli**; silme engelli |
@@ -477,12 +524,13 @@ Satın alma akışı:
 
 ### 6.2 Veritabanının Kurulması
 
-**Mevcut `CostumeStoreDB` üzerine yeni değişiklikleri uygulama (önerilen):** 01–05 aşamaları ve coğrafi verileri yüklenmiş mevcut veritabanı üzerine trigger/log/CRUD ve mağaza değişikliklerini uygulamak için son üç komutu çalıştırmak yeterlidir (üçü de idempotenttir):
+**Mevcut `CostumeStoreDB` üzerine yeni değişiklikleri uygulama (önerilen):** Şema, veri ve coğrafya güncel kurulu olan mevcut veritabanı üzerine trigger/log/CRUD, mağaza ve diyagram değişikliklerini uygulamak için son dört komutu çalıştırmak yeterlidir (dördü de idempotenttir):
 
 ```powershell
 sqlcmd -S localhost -E -C -d CostumeStoreDB -f 65001 -b -i database\06_triggers_and_tables.sql
 sqlcmd -S localhost -E -C -d CostumeStoreDB -f 65001 -b -i database\07_crud_stored_procedures.sql
 sqlcmd -S localhost -E -C -d CostumeStoreDB -f 65001 -b -i database\08_store_procedures.sql
+sqlcmd -S localhost -E -C -d CostumeStoreDB -f 65001 -b -i database\09_diagram.sql
 ```
 
 **Sıfırdan kurulum** (dikkat: `01_schema.sql` aynı adlı `CostumeStoreDB` veritabanını silip yeniden oluşturur). Script'ler aşağıdaki sırayla çalıştırılmalıdır; `04b_geography_seed.sql`, `04` ile `05` arasındaki coğrafi veri boşluğunu doldurur:
@@ -492,25 +540,37 @@ sqlcmd -S localhost -E -C -f 65001 -b -i database\01_schema.sql
 sqlcmd -S localhost -E -C -f 65001 -b -i database\02_procedures_views.sql
 sqlcmd -S localhost -E -C -f 65001 -b -i database\03_seed_data.sql
 sqlcmd -S localhost -E -C -f 65001 -b -i database\04_schema_upgrade_and_geo.sql
-sqlcmd -S localhost -E -C -f 65001 -b -i database\04b_geography_seed.sql   # 1 ülke, 81 il, 957 ilçe, 53.145 mahalle
-sqlcmd -S localhost -E -C -f 65001 -b -i database\05_rich_seed_data.sql
+sqlcmd -S localhost -E -C -f 65001 -b -i database\04b_geography_seed.sql   # 21 ülke, 161 şehir, 1.117 ilçe, 53.465 mahalle
+sqlcmd -S localhost -E -C -f 65001 -b -i database\05_rich_seed_data.sql     # 125 ürün, 160 müşteri, 330 adres, 290 sipariş
 sqlcmd -S localhost -E -C -d CostumeStoreDB -f 65001 -b -i database\06_triggers_and_tables.sql
 sqlcmd -S localhost -E -C -d CostumeStoreDB -f 65001 -b -i database\07_crud_stored_procedures.sql
 sqlcmd -S localhost -E -C -d CostumeStoreDB -f 65001 -b -i database\08_store_procedures.sql
+sqlcmd -S localhost -E -C -d CostumeStoreDB -f 65001 -b -i database\09_diagram.sql  # Diagram_0 + sysdiagrams destek nesneleri
 ```
 
-> **Not (coğrafi veri):** `04_schema_upgrade_and_geo.sql` coğrafi tabloları temizleyip yalnızca şema/FK/indeks değişikliklerini uygular. Türkiye coğrafi verileri (1 ülke, 81 il, 957 ilçe, 53.145 mahalle) artık depodaki **`04b_geography_seed.sql`** dosyasından yüklenir; `05_rich_seed_data.sql` adres üretiminde bu tabloların dolu olmasını beklediği için `04b` mutlaka `05`'ten önce çalıştırılmalıdır. Bu `01 → 08` sırası sıfırdan kurulumda uçtan uca test edilmiştir.
+> **Not (coğrafi veri ve diyagram):** `04_schema_upgrade_and_geo.sql` coğrafi tabloları temizleyip yalnızca şema/FK/indeks değişikliklerini uygular. Çok ülkeli coğrafi veriler (21 ülke, 161 şehir, 1.117 ilçe, 53.465 mahalle) depodaki **`04b_geography_seed.sql`** dosyasından yüklenir; `05_rich_seed_data.sql` adres üretiminde bu tabloların dolu olmasını beklediği için `04b` mutlaka `05`'ten önce çalıştırılmalıdır. `09_diagram.sql` ise SSMS diyagram destek nesnelerini ve `Diagram_0` diyagramını ekler. Bu `01 → 09` sırası sıfırdan kurulumda uçtan uca test edilmiştir.
 
 Kurulum sonrası hızlı doğrulama:
 
 ```sql
 SELECT COUNT(*) AS TriggerSayisi FROM sys.triggers WHERE parent_class = 1;               -- 4
-SELECT COUNT(*) AS KullaniciTablosu FROM sys.tables WHERE is_ms_shipped = 0;             -- 16
-SELECT COUNT(*) AS KullaniciProseduru FROM sys.procedures WHERE is_ms_shipped = 0;       -- 70
+SELECT COUNT(*) AS UygulamaTablosu FROM sys.tables
+ WHERE is_ms_shipped = 0 AND name <> 'sysdiagrams';                                     -- 16
+SELECT COUNT(*) AS UygulamaProseduru FROM sys.procedures
+ WHERE is_ms_shipped = 0 AND name NOT LIKE 'sp[_]%diagram%';                            -- 70
 SELECT COUNT(*) AS YabanciAnahtar FROM sys.foreign_keys;                                 -- 22
 SELECT COUNT(*) AS NonclusteredIndex FROM sys.indexes
  WHERE type_desc = 'NONCLUSTERED' AND is_unique_constraint = 0 AND is_primary_key = 0
-   AND OBJECTPROPERTY(object_id, 'IsUserTable') = 1 AND name IS NOT NULL;                 -- 13
+   AND OBJECTPROPERTY(object_id, 'IsUserTable') = 1 AND name IS NOT NULL;               -- 13
+SELECT diagram_id, name, principal_id, version, DATALENGTH(definition) AS Boyut
+ FROM dbo.sysdiagrams;                                                                  -- 1 | Diagram_0 | 1 | 1 | 91652
+SELECT (SELECT COUNT(*) FROM dbo.COUNTRIES) AS Ulke,
+       (SELECT COUNT(*) FROM dbo.CITIES) AS Sehir,
+       (SELECT COUNT(*) FROM dbo.TOWNS) AS Ilce,
+       (SELECT COUNT(*) FROM dbo.DISTRICTS) AS Mahalle,
+       (SELECT COUNT(*) FROM dbo.USERS) AS Musteri,
+       (SELECT COUNT(*) FROM dbo.ADDRESS) AS Adres,
+       (SELECT COUNT(*) FROM dbo.ORDERS) AS Siparis;                                    -- 21 | 161 | 1117 | 53465 | 160 | 330 | 290
 ```
 
 ### 6.3 Bağlantı Ayarı
@@ -571,24 +631,28 @@ Otomatik test paketi (STA thread üzerinde WinForms formlarını gerçekten aç�
 
 Ek doğrulamalar:
 
-- [x] Veritabanı: 4 trigger (`is_instead_of_trigger`: yalnızca `trg_ITEMS_InsteadOf_Delete` = 1, hepsi etkin), 16 kullanıcı tablosu, 70 kullanıcı prosedürü, 22 yabancı anahtar (FK'siz tablo yok), 13 nonclustered kullanıcı indeksi.
+- [x] Veritabanı: 4 trigger (`is_instead_of_trigger`: yalnızca `trg_ITEMS_InsteadOf_Delete` = 1, hepsi etkin), 16 uygulama tablosu (+ `sysdiagrams`), 70 uygulama prosedürü (+ 7 diyagram destek prosedürü), 22 yabancı anahtar (FK'siz tablo yok), 13 nonclustered kullanıcı indeksi, `Diagram_0` (16 tablo, 22 FK, 91.652 bayt).
 - [x] Transaction + `ROLLBACK` testi: log kayıtları oluştu, `ITEMS` silme `ERROR_NUMBER() = 50001` ile engellendi, rollback sonrası log sayıları 0'a döndü.
 - [x] Log FK'leri: ürün/tedarikçi güncellemeleriyle oluşan log kayıtları, ana kayıt silindiğinde `ON DELETE CASCADE` ile temizlenir; `sp_SUPPLIERS_Sil` log varken FK hatası vermez.
 - [x] 17 formun tamamı (12 mağaza tablosu + `SUPPLIERS` + 3 log tablosu + ana panel) hatasız açıldı; `ADDRESS` formunda `TOWNID` ve bağlı `DISTRICTID` doğru seçildi.
 - [x] `Form1`, `ITEMS`, `SUPPLIERS`, `ADDRESS` ve `StoreForm` (sepet dolu + satın alma sonrası makbuz) formlarının görsel yerleşimi kontrol edildi.
-- [x] `01 → 08` sıfırdan kurulum: `COUNTRIES` 1, `CITIES` 81, `TOWNS` 957, `DISTRICTS` 53.145, `USERS` 120, `ADDRESS` 250, `ITEMS` 125, `SUPPLIERS` 15, `ORDERS` 250, `ORDERDETAILS` 583, `PAYMENTS` 250, `INVOICES` 250, `INVOICEDETAILS` 583, log tabloları 0 — beklenen değerlerle birebir aynı.
-- [x] Test sonrası veritabanı başlangıç durumuna döndürüldü: `ITEMS` 125, `SUPPLIERS` 15, log tabloları 0 kayıt, test kayıtları silindi.
+- [x] `01 → 09` sıfırdan kurulum: `COUNTRIES` 21, `CITIES` 161, `TOWNS` 1.117, `DISTRICTS` 53.465, `USERS` 160, `ADDRESS` 330, `ITEMS` 125, `SUPPLIERS` 15, `ORDERS` 290, `ORDERDETAILS` 683, `PAYMENTS` 290, `INVOICES` 290, `INVOICEDETAILS` 683, log tabloları 0, `Diagram_0` 1 kayıt — beklenen değerlerle birebir aynı.
+- [x] FK tutarlılık kontrolleri: adres → ülke/şehir/ilçe/mahalle uyuşmazlığı 0, yetim ilçe 0, adresi/siparişi olmayan müşteri 0, sipariş toplamı ≠ detay toplamı / ödeme / fatura 0, fatura satırı sayısı uyuşmazlığı 0, uluslararası kullanıcılarda `İ`/`ı` karakteri 0, mükerrer e-posta/kullanıcı adı 0.
+- [x] Diyagram: `Diagram_0` (`diagram_id = 1`, `principal_id = 1`, `version = 1`, 91.652 bayt) 16 tablo ve 22 ilişki içerir; `09_diagram.sql` tekrar çalıştırıldığında tanım aynı kalır (SHA-256: `5BE3A6408921D9C4530FDA4398E32660A2DB6B1C2559B639535A613542C62171`).
+- [x] Otomatik test paketi (19 senaryo) 21 ülke / 160 müşteri / 330 adres / 290 sipariş içeren veri seti üzerinde çalıştırıldı: **19 / 19 geçti**.
+- [x] Test sonrası veritabanı `CostumeStoreDB_clean_v4.bak` temiz yedeğinden geri yüklendi; ardından `sp_ITEMS_FiyatGuncelle`, `sp_ITEMS_AdGuncelle`, `sp_SUPPLIERS_AdGuncelle` ile örnek trigger log kayıtları (`ITEMS_PRICE_LOG` 6, `ITEMS_NAME_LOG` 4, `SUPPLIERS_NAME_LOG` 4) oluşturuldu ve ürün/tedarikçi değerleri orijinaline döndü (`ITEMS` 125, `SUPPLIERS` 15, test kayıtları silindi).
 
 ---
 
 ## 8. Notlar ve Bilinen Durumlar
 
-- **Yedek:** Bu çalışma öncesinde yerel makinede `CostumeStoreDB_before_changes.bak` yedeği alınmıştır (`C:\Program Files\Microsoft SQL Server\MSSQL17.MSSQLSERVER\MSSQL\Backup\`). Yedek dosyası depoya dahil değildir.
+- **Yedek:** Bu çalışma öncesinde yerel makinede `CostumeStoreDB_before_changes.bak` yedeği alınmıştır (`C:\Program Files\Microsoft SQL Server\MSSQL17.MSSQLSERVER\MSSQL\Backup\`). Ayrıca 22 Aralık 2026'da 21 ülke + `Diagram_0` içeren temiz kurulum `CostumeStoreDB_clean_v4.bak` olarak yedeklenmiştir. Yedek dosyaları depoya dahil değildir.
 - **`ITEMS` silme engeli:** `trg_ITEMS_InsteadOf_Delete` nedeniyle `ITEMS` tablosundan hiçbir kayıt silinemez (`sp_Items_Sil` dahil). Bu davranış gereksinim gereğidir; formda kullanıcıya özel uyarı gösterilir.
 - **Test verisi temizliği:** `ITEMS` üzerinde test kaydı silmek gerekirse trigger geçici olarak devre dışı bırakılmalıdır (bkz. Bölüm 4.3).
-- **`DISTRICTS` performansı:** 53.145 mahalle kaydı nedeniyle `DISTRICTS` formunun açılışı ve her yenileme işlemi diğer tablolara göre daha uzun sürebilir.
+- **`DISTRICTS` performansı:** 53.465 mahalle kaydı nedeniyle `DISTRICTS` formunun açılışı ve her yenileme işlemi diğer tablolara göre daha uzun sürebilir.
 - **Türkçe karakterler:** Konsolda `sqlcmd` çıktısı bozuk görünebilir; bu konsol kod sayfasından kaynaklanır, veritabanı ve uygulama değerleri doğrudur. Script'leri çalıştırırken `-f 65001` kullanın.
 - **`01_schema.sql` uyarısı:** Bu script `CostumeStoreDB` veritabanını silip yeniden oluşturur; mevcut verileri kaybetmemek için yalnızca sıfırdan kurulumda çalıştırın.
-- **Sıfırdan kurulum sırası:** `04_schema_upgrade_and_geo.sql` coğrafi tabloları temizler; coğrafi veriler (`COUNTRIES`, `CITIES`, `TOWNS`, `DISTRICTS`) `04b_geography_seed.sql` ile yeniden yüklenir. `05_rich_seed_data.sql` bu tabloların dolu olmasını beklediği için doğru sıra `01 → 02 → 03 → 04 → 04b → 05 → 06 → 07 → 08` şeklindedir (bkz. Bölüm 6.2).
+- **Sıfırdan kurulum sırası:** `04_schema_upgrade_and_geo.sql` coğrafi tabloları temizler; coğrafi veriler (`COUNTRIES`, `CITIES`, `TOWNS`, `DISTRICTS`) `04b_geography_seed.sql` ile yeniden yüklenir. `05_rich_seed_data.sql` bu tabloların dolu olmasını beklediği için doğru sıra `01 → 02 → 03 → 04 → 04b → 05 → 06 → 07 → 08 → 09` şeklindedir (bkz. Bölüm 6.2).
+- **Çok uluslu veri seti:** `COUNTRIES` 21 ülkedir; `CITIES` 161, `TOWNS` 1.117, `DISTRICTS` 53.465 kayıt içerir. Uluslararası müşterilerde kullanıcı adı/e-posta/telefon ASCII karakterlerle üretilir; ülke adları ve coğrafi adlar Türkçe karakter içerir (`sqlcmd -f 65001`). `TOWNS.ID` identity olmadığından yeni ilçeler `1008–1167` aralığında manuel ID ile eklenir; `sp_TOWNS_Ekle` en büyük ID + 1 mantığıyla çalışmaya devam eder.
 - **Mağaza satın alma (`sp_MAGAZA_SatinAl`):** Yalnızca SQL Server 2016+ ile gelen `OPENJSON` kullanır; sepet JSON'ı parametre olarak geçirilir (SQL enjeksiyonuna kapalıdır). Satın alma öncesi stok/adres/ödeme doğrulamaları yapılır, işlem tek transaction'da tamamlanır; hata halinde hiçbir kayıt oluşmaz.
-- **Kapsam notu:** VTYS final gereksinimlerinden **madde 3 (ER diyagramı)** ve **madde 6 (özel sorgu prosedürleri: en pahalı ürün, en çok ürün satın alan müşteri vb.)** bu sürümün kapsamı dışında bırakılmıştır; ilgili prosedürler / diyagram eklenmemiştir. İlişkiler tablo tanımlarındaki 22 yabancı anahtar üzerinden kurulmuştur.
+- **Kapsam notu:** VTYS final gereksinimlerinden **madde 3 (ER diyagramı)** kapsamında SSMS Database Diagram olarak hazırlanan **`Diagram_0`** (16 tablo, 22 FK) `database/09_diagram.sql` olarak depoya eklenmiş ve Bölüm 4.6'da belgelenmiştir. **Madde 6 (özel sorgu prosedürleri: en pahalı ürün, en çok ürün satın alan müşteri vb.)** bu sürümün kapsamı dışında bırakılmıştır; bu maddeye yönelik ek prosedür yazılmamıştır. İlişkiler tablo tanımlarındaki 22 yabancı anahtar ve `Diagram_0` diyagramı üzerinden kurulmuştur.

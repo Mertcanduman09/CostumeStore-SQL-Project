@@ -1,4 +1,4 @@
-USE CostumeStoreDB;
+﻿USE CostumeStoreDB;
 GO
 
 SET ANSI_NULLS ON;
@@ -168,6 +168,96 @@ BEGIN
 END
 GO
 
+DECLARE @IntlUsers TABLE
+(
+    Idx       INT IDENTITY(1,1) PRIMARY KEY,
+    CountryID TINYINT,
+    CityID    SMALLINT,
+    FirstName VARCHAR(40),
+    LastName  VARCHAR(40),
+    Gender    CHAR(1),
+    PhoneCode VARCHAR(4)
+);
+INSERT INTO @IntlUsers (CountryID, CityID, FirstName, LastName, Gender, PhoneCode) VALUES
+    (2, 82, 'Lukas', 'Hartmann', 'E', '49'),
+    (2, 83, 'Anna', 'Schneider', 'K', '49'),
+    (3, 86, 'Emily', 'Carter', 'K', '1'),
+    (3, 87, 'James', 'Miller', 'E', '1'),
+    (4, 90, 'Oliver', 'Bennett', 'E', '44'),
+    (4, 91, 'Sophie', 'Clarke', 'K', '44'),
+    (5, 94, 'Camille', 'Laurent', 'K', '33'),
+    (5, 95, 'Louis', 'Moreau', 'E', '33'),
+    (6, 98, 'Giulia', 'Romano', 'K', '39'),
+    (6, 99, 'Marco', 'Esposito', 'E', '39'),
+    (7, 102, 'Lucia', 'Garcia', 'K', '34'),
+    (7, 103, 'Javier', 'Martinez', 'E', '34'),
+    (8, 106, 'Emma', 'Dijkstra', 'K', '31'),
+    (8, 107, 'Daan', 'Jansen', 'E', '31'),
+    (9, 110, 'Marie', 'Dubois', 'K', '32'),
+    (9, 111, 'Thomas', 'Peeters', 'E', '32'),
+    (10, 114, 'Lara', 'Meier', 'K', '41'),
+    (10, 115, 'Noah', 'Keller', 'E', '41'),
+    (11, 118, 'Lena', 'Gruber', 'K', '43'),
+    (11, 119, 'Felix', 'Wagner', 'E', '43'),
+    (12, 122, 'Elsa', 'Lindqvist', 'K', '46'),
+    (12, 123, 'Erik', 'Johansson', 'E', '46'),
+    (13, 126, 'Ingrid', 'Hansen', 'K', '47'),
+    (13, 127, 'Magnus', 'Olsen', 'E', '47'),
+    (14, 130, 'Freja', 'Nielsen', 'K', '45'),
+    (14, 131, 'Mikkel', 'Jensen', 'E', '45'),
+    (15, 134, 'Aino', 'Korhonen', 'K', '358'),
+    (15, 135, 'Elias', 'Virtanen', 'E', '358'),
+    (16, 138, 'Zofia', 'Kowalska', 'K', '48'),
+    (16, 139, 'Jakub', 'Nowak', 'E', '48'),
+    (17, 142, 'Tereza', 'Novakova', 'K', '420'),
+    (17, 143, 'Jan', 'Svoboda', 'E', '420'),
+    (18, 146, 'Eleni', 'Papadopoulou', 'K', '30'),
+    (18, 147, 'Nikos', 'Georgiou', 'E', '30'),
+    (19, 150, 'Yuki', 'Tanaka', 'K', '81'),
+    (19, 151, 'Haruto', 'Sato', 'E', '81'),
+    (20, 154, 'Chloe', 'Tremblay', 'K', '1'),
+    (20, 155, 'Liam', 'Robertson', 'E', '1'),
+    (21, 158, 'Mia', 'Mitchell', 'K', '61'),
+    (21, 159, 'Jack', 'Thompson', 'E', '61');
+
+DECLARE @iu INT = 1;
+DECLARE @iuCount INT = (SELECT COUNT(*) FROM @IntlUsers);
+WHILE @iu <= @iuCount
+BEGIN
+    DECLARE @uid INT = 120 + @iu;
+    DECLARE @ifn VARCHAR(40), @iln VARCHAR(40), @ig CHAR(1), @icode VARCHAR(4);
+    SELECT @ifn = FirstName, @iln = LastName, @ig = Gender, @icode = PhoneCode
+    FROM @IntlUsers WHERE Idx = @iu;
+
+    DECLARE @irawUser VARCHAR(50) = UPPER(REPLACE(LEFT(@ifn, 1), 'i', 'I')) + '_' + UPPER(REPLACE(@iln, 'i', 'I')) + '_' + CAST(@uid AS VARCHAR(4));
+    DECLARE @idomain VARCHAR(30) = CASE (@uid % 4)
+        WHEN 0 THEN '@costumestore.com'
+        WHEN 1 THEN '@gmail.com'
+        WHEN 2 THEN '@outlook.com'
+        ELSE '@hotmail.com'
+    END;
+    DECLARE @ibdate DATE = DATEADD(DAY, ((@uid * 137) % 10500), CAST('1976-01-01' AS DATE));
+    DECLARE @icdate DATETIME = DATEADD(MINUTE, (@uid * 3421), CAST('2025-02-01 09:00:00' AS DATETIME));
+    DECLARE @ip1 VARCHAR(15) = '+' + @icode + CAST(100000000 + ((@uid * 61731) % 899999999) AS VARCHAR(9));
+    DECLARE @ip2 VARCHAR(15) = '+' + @icode + CAST(100000000 + ((@uid * 49123 + 13579) % 899999999) AS VARCHAR(9));
+
+    INSERT INTO dbo.USERS (USERNAME_, PASSWORD_, NAMESURNAME, EMAIL, GENDER, BIRTHDATE, CREATEDDATE, TELNR1, TELNR2)
+    VALUES (
+        @irawUser,
+        'Kstm!' + RIGHT('000' + CAST((@uid * 79 + 113) % 1000 AS VARCHAR(3)), 3) + '#',
+        @ifn + ' ' + UPPER(REPLACE(@iln, 'i', 'I')),
+        LOWER(REPLACE(@irawUser, 'I', 'i')) + @idomain,
+        @ig,
+        @ibdate,
+        @icdate,
+        @ip1,
+        @ip2
+    );
+
+    SET @iu += 1;
+END
+GO
+
 DECLARE @GeoPool TABLE
 (
     RowNum     INT IDENTITY(1,1),
@@ -246,6 +336,94 @@ BEGIN
 END
 GO
 
+DECLARE @IntlStreets TABLE
+(
+    CountryID TINYINT PRIMARY KEY,
+    Street1   VARCHAR(60),
+    Street2   VARCHAR(60)
+);
+INSERT INTO @IntlStreets (CountryID, Street1, Street2) VALUES
+    (2, 'Hauptstrasse', 'Bahnhofstrasse'),
+    (3, 'Main Street', 'Sunset Boulevard'),
+    (4, 'Oxford Street', 'Deansgate'),
+    (5, 'Rue de la Paix', 'Avenue Jean Jaures'),
+    (6, 'Via Roma', 'Via Monte Napoleone'),
+    (7, 'Calle Mayor', 'La Rambla'),
+    (8, 'Kerkstraat', 'Coolsingel'),
+    (9, 'Rue Neuve', 'Meir'),
+    (10, 'Bahnhofstrasse', 'Rue du Rhone'),
+    (11, 'Mariahilfer Strasse', 'Getreidegasse'),
+    (12, 'Drottninggatan', 'Avenyn'),
+    (13, 'Karl Johans gate', 'Bryggen'),
+    (14, 'Stroget', 'Aarhusgade'),
+    (15, 'Aleksanterinkatu', 'Hameenkatu'),
+    (16, 'Marszalkowska', 'Florianska'),
+    (17, 'Vaclavske namesti', 'Masarykova'),
+    (18, 'Ermou', 'Tsimiski'),
+    (19, 'Chuo-dori', 'Midosuji'),
+    (20, 'Yonge Street', 'Robson Street'),
+    (21, 'George Street', 'Flinders Lane');
+
+DECLARE @a_uid INT = 121;
+WHILE @a_uid <= 160
+BEGIN
+    DECLARE @a_pair INT = (@a_uid - 121) / 2;
+    DECLARE @a_pos INT = (@a_uid - 121) % 2;
+    DECLARE @a_co TINYINT = 2 + @a_pair;
+    DECLARE @a_primary_city SMALLINT = 82 + (@a_pair * 4) + @a_pos;
+
+    DECLARE @a INT = 1;
+    WHILE @a <= 2
+    BEGIN
+        DECLARE @a_cityid SMALLINT = @a_primary_city;
+        IF @a = 2
+        BEGIN
+            SELECT TOP 1 @a_cityid = ID
+            FROM dbo.CITIES
+            WHERE COUNTRYID = @a_co AND ID <> @a_cityid
+            ORDER BY ABS(CHECKSUM(ID * 31 + @a_uid));
+        END
+
+        DECLARE @a_town INT, @a_dist INT, @a_cityName VARCHAR(50), @a_townName VARCHAR(50), @a_distName VARCHAR(50);
+        IF @a = 1
+        BEGIN
+            SELECT TOP 1 @a_town = t.ID, @a_dist = d.ID, @a_cityName = c.CITY, @a_townName = t.TOWN, @a_distName = d.DISTRICT
+            FROM dbo.TOWNS t
+            INNER JOIN dbo.DISTRICTS d ON d.TOWNID = t.ID
+            INNER JOIN dbo.CITIES c ON c.ID = t.CITYID
+            WHERE c.ID = @a_cityid
+            ORDER BY t.ID ASC, d.ID ASC;
+        END
+        ELSE
+        BEGIN
+            SELECT TOP 1 @a_town = t.ID, @a_dist = d.ID, @a_cityName = c.CITY, @a_townName = t.TOWN, @a_distName = d.DISTRICT
+            FROM dbo.TOWNS t
+            INNER JOIN dbo.DISTRICTS d ON d.TOWNID = t.ID
+            INNER JOIN dbo.CITIES c ON c.ID = t.CITYID
+            WHERE c.ID = @a_cityid
+            ORDER BY t.ID DESC, d.ID ASC;
+        END
+
+        DECLARE @a_title VARCHAR(50) = CASE WHEN @a = 1 THEN 'Ev Adresi' ELSE 'İş Adresi' END;
+        DECLARE @a_streetName VARCHAR(60) = (SELECT CASE WHEN @a = 1 THEN Street1 ELSE Street2 END FROM @IntlStreets WHERE CountryID = @a_co);
+        DECLARE @a_postal VARCHAR(10) = RIGHT('000' + CAST(@a_cityid AS VARCHAR(3)), 3) + RIGHT('00' + CAST(1 + ((@a_uid * 17 + @a * 41) % 98) AS VARCHAR(2)), 2);
+        DECLARE @a_door VARCHAR(10) = CAST(1 + ((@a_uid * 7 + @a * 11) % 140) AS VARCHAR(4));
+        DECLARE @a_flat VARCHAR(10) = CAST(1 + ((@a_uid + @a * 3) % 16) AS VARCHAR(3));
+
+        INSERT INTO dbo.ADDRESS (USERID, COUNTRYID, CITYID, TOWNID, DISTRICTID, POSTALCODE, ADDRESSTEXT, ADDRESSTITLE)
+        VALUES (
+            @a_uid, @a_co, @a_cityid, @a_town, @a_dist, @a_postal,
+            @a_distName + ' ' + UPPER(REPLACE(@a_streetName, 'i', 'I')) + ' NO:' + @a_door + ' D:' + @a_flat + ' ' + @a_postal + ' ' + @a_townName + '/' + @a_cityName,
+            @a_title
+        );
+
+        SET @a += 1;
+    END
+
+    SET @a_uid += 1;
+END
+GO
+
 DECLARE @TotalItems INT = (SELECT COUNT(*) FROM dbo.ITEMS);
 DECLARE @ord INT = 1;
 
@@ -275,6 +453,81 @@ BEGIN
     WHILE @l <= @lineCount
     BEGIN
 
+        DECLARE @pickedItemID INT = (((@ord - 1) * 2 + (@l - 1) * 41) % @TotalItems) + 1;
+
+        IF EXISTS (SELECT 1 FROM dbo.ORDERDETAILS WHERE ORDERID = @newOrderID AND ITEMID = @pickedItemID)
+            SET @pickedItemID = (@pickedItemID % @TotalItems) + 1;
+
+        DECLARE @qty INT = ((@ord + @l) % 3) + 1;
+        DECLARE @uPrice DECIMAL(18, 4) = (
+            SELECT CAST(ROUND(UNITPRICE, 2) AS DECIMAL(18, 4))
+            FROM dbo.ITEMS WHERE ID = @pickedItemID
+        );
+        DECLARE @lTotal DECIMAL(18, 4) = CAST(@qty * @uPrice AS DECIMAL(18, 4));
+
+        INSERT INTO dbo.ORDERDETAILS (ORDERID, ITEMID, AMOUNT, UNITPRICE, LINETOTAL)
+        VALUES (@newOrderID, @pickedItemID, @qty, @uPrice, @lTotal);
+
+        SET @orderSum += @lTotal;
+        SET @l += 1;
+    END
+
+    UPDATE dbo.ORDERS
+    SET TOTALPRICE = @orderSum
+    WHERE ID = @newOrderID;
+
+    INSERT INTO dbo.PAYMENTS (ORDERID, PAYMENTTYPE, DATE_, ISOK, APPROVECODE, PAYMENTTOTAL)
+    VALUES (
+        @newOrderID,
+        CASE WHEN @ord % 2 = 1 THEN 1 ELSE 2 END,
+        DATEADD(SECOND, 3, @oDate),
+        1,
+        'APPRV' + RIGHT('0000000000' + CAST(@newOrderID AS VARCHAR(10)), 10),
+        @orderSum
+    );
+
+    INSERT INTO dbo.INVOICES (ORDERID, DATE_, ADDRESSID, CARGOFICHENO, TOTALPRICE, VATRATE)
+    VALUES (
+        @newOrderID,
+        DATEADD(HOUR, 11, @oDate),
+        @oAddrID,
+        'CRGF' + RIGHT('0000000000' + CAST(@newOrderID AS VARCHAR(10)), 10),
+        @orderSum,
+        20.00
+    );
+
+    DECLARE @newInvoiceID INT = SCOPE_IDENTITY();
+
+    INSERT INTO dbo.INVOICEDETAILS (INVOICEID, ORDERDETAILID, ITEMID, AMOUNT, UNITPRICE, LINETOTAL)
+    SELECT @newInvoiceID, ID, ITEMID, AMOUNT, UNITPRICE, LINETOTAL
+    FROM dbo.ORDERDETAILS
+    WHERE ORDERID = @newOrderID
+    ORDER BY ID;
+
+    SET @ord += 1;
+END
+GO
+
+DECLARE @TotalItems INT = (SELECT COUNT(*) FROM dbo.ITEMS);
+DECLARE @ord INT = 251;
+
+WHILE @ord <= 290
+BEGIN
+    DECLARE @i INT = @ord - 250;
+    DECLARE @oUserID INT = 120 + @i;
+    DECLARE @oAddrID INT = (SELECT TOP 1 ID FROM dbo.ADDRESS WHERE USERID = @oUserID ORDER BY ID);
+    DECLARE @oDate DATETIME = DATEADD(MINUTE, (@i * 4320), CAST('2026-08-03 10:00:00' AS DATETIME));
+
+    INSERT INTO dbo.ORDERS (USERID, DATE_, TOTALPRICE, STATUS_, ADDRESSID)
+    VALUES (@oUserID, @oDate, 0.0000, 2, @oAddrID);
+
+    DECLARE @newOrderID INT = SCOPE_IDENTITY();
+    DECLARE @lineCount INT = CASE WHEN @i % 2 = 0 THEN 3 ELSE 2 END;
+    DECLARE @l INT = 1;
+    DECLARE @orderSum DECIMAL(18, 4) = 0.0000;
+
+    WHILE @l <= @lineCount
+    BEGIN
         DECLARE @pickedItemID INT = (((@ord - 1) * 2 + (@l - 1) * 41) % @TotalItems) + 1;
 
         IF EXISTS (SELECT 1 FROM dbo.ORDERDETAILS WHERE ORDERID = @newOrderID AND ITEMID = @pickedItemID)
